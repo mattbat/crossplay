@@ -1,0 +1,10 @@
+{
+  "title": "CONNECT FOUR",
+  "api_version": 1,
+  "entry": "app.wasm",
+  "version": "1.0.0",
+  "author": "crossplay-sd-example",
+  "orientation": "portrait",
+  "memory_kb": 512,
+  "permissions": ["storage"]
+}
