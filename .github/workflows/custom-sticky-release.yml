@@ -109,7 +109,25 @@ jobs:
           VERSION: ${{ steps.meta.outputs.version }}
         run: |
           set -euo pipefail
-          PLATFORMIO_BUILD_FLAGS="-UCROSSPOINT_VERSION -DCROSSPOINT_VERSION=\\\"${VERSION}\\\" -fstack-usage -fcallgraph-info=su" \
+          # Patch [crossplay] version in the ephemeral CI workspace so
+          # CROSSPOINT_VERSION matches the release tag cleanly with zero
+          # macro-redefinition warnings and zero git edits to platformio.ini.
+          python3 -c '
+          import os, re
+          ver = os.environ["VERSION"]
+          with open("platformio.ini", "r", encoding="utf-8") as f:
+              text = f.read()
+          updated, n = re.subn(
+              r"(?m)^(\[crossplay\]\s*\r?\nversion\s*=\s*).*$",
+              rf"\g<1>{ver}",
+              text,
+              count=1,
+          )
+          assert n == 1, "Failed to locate [crossplay] version in platformio.ini"
+          with open("platformio.ini", "w", encoding="utf-8") as f:
+              f.write(updated)
+          '
+          PLATFORMIO_BUILD_FLAGS="-fstack-usage -fcallgraph-info=su" \
             pio run -e gh_release_sticky
 
       - name: Verify stack budget and board identity
