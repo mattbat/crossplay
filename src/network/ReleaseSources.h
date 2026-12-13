@@ -18,9 +18,11 @@
 
 namespace release_sources {
 
+// CUSTOM FORK: point OTA checks at this fork's GitHub Releases so "Check for
+// Updates" on the Sticky pulls custom builds (with My Apps) instead of
+// overwriting them with upstream CrossPlay.
 constexpr const char* const kUrls[] = {
-    "https://crossplay.ma-r-s.com/api/latest",
-    "https://api.github.com/repos/ma-r-s/crossplay/releases/latest",
+    "https://api.github.com/repos/mattbat/crossplay/releases/latest",
 };
 constexpr int kCount = static_cast<int>(sizeof(kUrls) / sizeof(kUrls[0]));
 

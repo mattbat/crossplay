@@ -1,0 +1,153 @@
+name: Custom Sticky Release
+
+# Builds firmware-sticky.bin for the Seeed reTerminal Sticky from your custom
+# fork and publishes it to GitHub Releases so Settings -> Check for Updates on
+# the Sticky can install updates over Wi-Fi.
+#
+# Triggers:
+#   1. Push a CalVer tag like `v2026.12.1` (won't collide with upstream v1.x.y)
+#   2. Manual dispatch from GitHub Actions UI or `gh workflow run`:
+#      - Leave `publish_release` false for a compile-only verification build
+#      - Set `publish_release` true + a `version` (e.g. v2026.12.1) to publish
+on:
+  push:
+    tags:
+      - 'v20[0-9][0-9].*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release tag (3-part semver, e.g. v2026.12.1). Leave blank for build-only.'
+        required: false
+        default: ''
+      publish_release:
+        description: 'Create/update a GitHub Release with firmware-sticky.bin'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: custom-sticky-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-sticky:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository with submodules
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - name: Resolve version and release mode
+        id: meta
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_PUBLISH: ${{ inputs.publish_release }}
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            TAG="${GITHUB_REF_NAME}"
+            PUBLISH="true"
+          else
+            TAG="${INPUT_VERSION}"
+            PUBLISH="${INPUT_PUBLISH}"
+          fi
+
+          if [[ -n "${TAG}" ]]; then
+            VERSION="${TAG#v}"
+            VERSION="${VERSION#V}"
+            if [[ ! "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "error: version '${TAG}' must be 3 numeric segments (e.g. v2026.12.1) for OtaUpdater" >&2
+              exit 1
+            fi
+          else
+            if [[ "${PUBLISH}" == "true" ]]; then
+              echo "error: publish_release=true requires a version input (e.g. v2026.12.1)" >&2
+              exit 1
+            fi
+            VERSION="0.0.0-ci"
+          fi
+
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "publish=${PUBLISH}" >> "$GITHUB_OUTPUT"
+          echo "Resolved tag='${TAG}' version='${VERSION}' publish='${PUBLISH}'"
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          version: "latest"
+          enable-cache: false
+
+      - name: Install PlatformIO Core (pioarduino)
+        run: |
+          uv pip install --system -U https://github.com/pioarduino/platformio-core/archive/refs/tags/v6.1.19.zip
+          uv pip install --system -U "littlefs-python>=0.16.0" "fatfs-ng>=0.1.14" "pyyaml>=6.0.2" \
+            "rich-click>=1.8.6" "zopfli>=0.2.2" "intelhex>=2.3.0" "rich>=14.0.0" "urllib3<2" \
+            "cryptography>=45.0.3" "certifi>=2025.8.3" "ecdsa>=0.19.1" "bitstring>=4.3.1" \
+            "reedsolo>=1.5.3,<1.8" "esp-idf-size>=2.0.0" "esp-coredump>=1.14.0"
+
+      - name: Cache PlatformIO packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-sticky-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+          restore-keys: pio-sticky-${{ runner.os }}-
+
+      - name: Build Seeed Sticky release firmware
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          PLATFORMIO_BUILD_FLAGS="-UCROSSPOINT_VERSION -DCROSSPOINT_VERSION=\\\"${VERSION}\\\" -fstack-usage -fcallgraph-info=su" \
+            pio run -e gh_release_sticky
+
+      - name: Verify stack budget and board identity
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          python3 scripts_local/stack_budget.py --build-dir .pio/build/gh_release_sticky
+          FW=".pio/build/gh_release_sticky/firmware.bin"
+          grep -aFq "CROSSPOINT-BOARD-V1:sticky;" "$FW" || {
+            echo "error: sticky board tag missing from $FW" >&2
+            exit 1
+          }
+          grep -aFq "${VERSION}" "$FW" || {
+            echo "error: embedded version '${VERSION}' not found in $FW" >&2
+            exit 1
+          }
+          cp "$FW" firmware-sticky.bin
+          ls -lh firmware-sticky.bin
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-sticky-${{ steps.meta.outputs.version }}
+          path: firmware-sticky.bin
+
+      - name: Publish GitHub Release
+        if: steps.meta.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" firmware-sticky.bin --clobber
+          else
+            gh release create "$TAG" firmware-sticky.bin \
+              --title "Custom CrossPlay ${TAG} (Seeed Sticky)" \
+              --notes "Custom CrossPlay build for Seeed reTerminal Sticky (version \`${VERSION}\`). Install via **Settings -> Check for Updates** on the Sticky, or flash \`firmware-sticky.bin\` over Wi-Fi Developer Mode."
+          fi
