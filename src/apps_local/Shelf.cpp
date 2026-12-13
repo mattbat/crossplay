@@ -9,6 +9,7 @@
 #include <string>
 
 #include "../activities/ActivityManager.h"
+#include "../apps_custom/CustomShelf.h"
 #include "ShelfFolderActivity.h"
 #include "ShelfHidden.h"
 #include "ShelfState.h"
@@ -117,6 +118,8 @@ constexpr shelf::Item kApps[] = {
 constexpr shelf::Folder kFolders[] = {
     {"Games", UIIcon::Games, &icon_games_32, kGames, static_cast<int>(sizeof(kGames) / sizeof(shelf::Item)), true},
     {"Apps", UIIcon::Apps, &icon_apps_32, kApps, static_cast<int>(sizeof(kApps) / sizeof(shelf::Item)), false},
+    {custom_shelf::kFolderTitle, custom_shelf::kFolderIcon, custom_shelf::kFolderMark, custom_shelf::kItems,
+     custom_shelf::kItemCount, false},
 };
 
 constexpr int kFolderCount = static_cast<int>(sizeof(kFolders) / sizeof(kFolders[0]));
