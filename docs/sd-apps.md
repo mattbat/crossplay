@@ -78,9 +78,9 @@ for the complete import table.
 Using WASI SDK (`clang++ --target=wasm32-wasi`):
 
 ```bash
-clang++ --target=wasm32-wasi -mexec-model=reactor -Os -fno-exceptions \
+clang++ --target=wasm32-wasip1 -mexec-model=reactor -O3 -fno-exceptions \
   -Isdk examples/sd-apps/pomodoro/main.cpp -o app.wasm \
-  -Wl,--export=app_enter,--export=app_loop,--export=app_render,--export=app_sleep,--export=app_exit
+  -Wl,--no-entry,--allow-undefined,--strip-all
 ```
 
 See `examples/sd-apps/` for four full ports of built-in CrossPlay apps

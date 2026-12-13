@@ -62,7 +62,7 @@ def compile_wasm(clang: pathlib.Path, sysroot: pathlib.Path | None, src: pathlib
         str(clang),
         "--target=wasm32-wasip1",
         "-std=gnu++2a",
-        "-Os",
+        "-O3",
         "-fno-exceptions",
         "-fno-rtti",
         "-mexec-model=reactor",
