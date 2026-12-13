@@ -8,9 +8,24 @@
 #ifndef m3_config_h
 #define m3_config_h
 
-// CrossPlay ESP32-S3 defaults: keep interpreter handlers in XIP flash rather
-// than precious internal IRAM, use smaller code pages, and bound native stack
-// checks to FreeRTOS task sizes.
+// CrossPlay defaults (both ESP32-S3 and PlatformIO simulator):
+// - Keep gas metering enabled (m3_config_platforms.h otherwise disables it
+//   whenever PLATFORMIO or ESP32 is defined).
+// - Keep function stack height and constant table generous enough for -O3
+//   inlined C++ apps (m3_config_platforms.h otherwise clamps stack height to
+//   128 under PLATFORMIO).
+// - On ESP32-S3, keep interpreter handlers in XIP flash rather than precious
+//   internal IRAM, use 8 KiB code pages, and bound native stack checks to
+//   FreeRTOS task sizes.
+#ifndef d_m3HasGasMetering
+#  define d_m3HasGasMetering 1
+#endif
+#ifndef d_m3VerboseErrorMessages
+#  define d_m3VerboseErrorMessages 1
+#endif
+#ifndef d_m3MaxConstantTableSize
+#  define d_m3MaxConstantTableSize 120
+#endif
 #if defined(ESP32) || defined(ARDUINO_ARCH_ESP32)
 #  ifndef M3_IN_IRAM
 #    define M3_IN_IRAM 1
@@ -19,10 +34,17 @@
 #    define d_m3CodePageAlignSize (8 * 1024)
 #  endif
 #  ifndef d_m3MaxFunctionStackHeight
-#    define d_m3MaxFunctionStackHeight 1024
+#    define d_m3MaxFunctionStackHeight 2048
 #  endif
 #  ifndef d_m3MaxNativeStack
 #    define d_m3MaxNativeStack 4096
+#  endif
+#elif defined(SIMULATOR) || defined(PLATFORMIO)
+#  ifndef d_m3CodePageAlignSize
+#    define d_m3CodePageAlignSize (32 * 1024)
+#  endif
+#  ifndef d_m3MaxFunctionStackHeight
+#    define d_m3MaxFunctionStackHeight 2048
 #  endif
 #endif
 

@@ -177,8 +177,7 @@ void* m3_Realloc_Impl (void* i_ptr, size_t i_newSize, size_t i_oldSize)
         }
     }
     return newPtr;
-#endif
-
+#else
     void* newPtr = realloc(i_ptr, i_newSize);
 
     if (M3_LIKELY(newPtr)) {
@@ -188,6 +187,7 @@ void* m3_Realloc_Impl (void* i_ptr, size_t i_newSize, size_t i_oldSize)
         return newPtr;
     }
     return NULL;
+#endif
 }
 
 #endif
