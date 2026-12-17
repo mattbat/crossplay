@@ -1,0 +1,10 @@
+{
+  "title": "POMODORO",
+  "api_version": 1,
+  "entry": "app.wasm",
+  "version": "1.0.0",
+  "author": "crossplay-sd-example",
+  "orientation": "portrait",
+  "memory_kb": 256,
+  "permissions": ["storage"]
+}
