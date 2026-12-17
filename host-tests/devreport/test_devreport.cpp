@@ -384,17 +384,14 @@ void testIsOwnHost() {
   check(!devreport::isOwnHost(nullptr), "null is not ours");
 }
 
-// The update check asks the site first and GitHub second (ReleaseSources.h):
-// the first source is one the device reports to, so a check counts it on the
-// board; the second is not, and is the fallback that keeps OTA alive.
+// CUSTOM FORK: OTA checks point at mattbat/crossplay GitHub Releases instead
+// of upstream's site/repo (ReleaseSources.h), so no device report headers are
+// sent during update checks.
 void testReleaseSources() {
-  check(release_sources::kCount == 2, "two sources: the site, then github");
-  check(devreport::reportsTo(true, release_sources::kUrls[0]), "the first source is ours: the check is counted");
-  check(!devreport::reportsTo(true, release_sources::kUrls[1]),
-        "the second source is not: the fallback reports nothing");
-  check(std::string(release_sources::kUrls[0]) == "https://crossplay.ma-r-s.com/api/latest", "the site's /api/latest");
-  check(std::string(release_sources::kUrls[1]) == "https://api.github.com/repos/ma-r-s/crossplay/releases/latest",
-        "github's releases/latest, exactly what the check asked before");
+  check(release_sources::kCount == 1, "one source: fork github releases");
+  check(!devreport::reportsTo(true, release_sources::kUrls[0]), "fork github releases does not carry device reports");
+  check(std::string(release_sources::kUrls[0]) == "https://api.github.com/repos/mattbat/crossplay/releases/latest",
+        "fork github releases/latest");
 }
 
 void testReportsTo() {
