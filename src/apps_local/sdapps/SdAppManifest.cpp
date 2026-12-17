@@ -122,9 +122,8 @@ struct Cursor {
       }
     }
     if (*p == '-' || std::isdigit(static_cast<unsigned char>(*p))) {
-      while (p < end &&
-             (std::isdigit(static_cast<unsigned char>(*p)) || *p == '-' || *p == '+' || *p == '.' || *p == 'e' ||
-              *p == 'E')) {
+      while (p < end && (std::isdigit(static_cast<unsigned char>(*p)) || *p == '-' || *p == '+' || *p == '.' ||
+                         *p == 'e' || *p == 'E')) {
         ++p;
       }
       return true;

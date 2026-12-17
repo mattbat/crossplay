@@ -153,9 +153,8 @@ void testPomodoroParity(const std::string& examplesDir) {
   check(rt2.callExportI32("cp_test_completed", completed) && completed == 1,
         "pomodoro restored completed=1 from jailed SD storage");
 
-  std::printf("[PERF] pomodoro:     wasm=%zu B (%.1f KiB) | load=%.2f ms | render=%.1f us | mem=%llu KiB\n",
-              wasmBytes, wasmBytes / 1024.0, loadMs, renderUs,
-              static_cast<unsigned long long>(rt.memoryUsageBytes() / 1024));
+  std::printf("[PERF] pomodoro:     wasm=%zu B (%.1f KiB) | load=%.2f ms | render=%.1f us | mem=%llu KiB\n", wasmBytes,
+              wasmBytes / 1024.0, loadMs, renderUs, static_cast<unsigned long long>(rt.memoryUsageBytes() / 1024));
 }
 
 void testConnectFourParityAndPerf(const std::string& examplesDir) {
@@ -261,14 +260,14 @@ void testConnectFourParityAndPerf(const std::string& examplesDir) {
   check(backend.files.count("/apps/connectfour/data/stats.txt") == 1, "connectfour persisted stats.txt");
 
   const double ratio = nativeAiTotalMs > 0.0001 ? (wasmAiTotalMs / nativeAiTotalMs) : 0.0;
-  std::printf("[PERF] connectfour:  wasm=%zu B (%.1f KiB) | load=%.2f ms | render=%.1f us | mem=%llu KiB\n",
-              wasmBytes, wasmBytes / 1024.0, loadMs, renderUs,
-              static_cast<unsigned long long>(rt.memoryUsageBytes() / 1024));
+  std::printf("[PERF] connectfour:  wasm=%zu B (%.1f KiB) | load=%.2f ms | render=%.1f us | mem=%llu KiB\n", wasmBytes,
+              wasmBytes / 1024.0, loadMs, renderUs, static_cast<unsigned long long>(rt.memoryUsageBytes() / 1024));
   if (aiMoves > 0) {
-    std::printf("[PERF] connectfour 7-ply AI (%d moves): native=%.2f ms (%.2f ms/move) | wasm3=%.2f ms (%.2f ms/move) | "
-                "ratio=%.1fx | avg_gas=%llu\n",
-                aiMoves, nativeAiTotalMs, nativeAiTotalMs / aiMoves, wasmAiTotalMs, wasmAiTotalMs / aiMoves, ratio,
-                static_cast<unsigned long long>(totalGas / static_cast<uint64_t>(aiMoves)));
+    std::printf(
+        "[PERF] connectfour 7-ply AI (%d moves): native=%.2f ms (%.2f ms/move) | wasm3=%.2f ms (%.2f ms/move) | "
+        "ratio=%.1fx | avg_gas=%llu\n",
+        aiMoves, nativeAiTotalMs, nativeAiTotalMs / aiMoves, wasmAiTotalMs, wasmAiTotalMs / aiMoves, ratio,
+        static_cast<unsigned long long>(totalGas / static_cast<uint64_t>(aiMoves)));
   }
 }
 
@@ -322,9 +321,8 @@ void testSignParity(const std::string& examplesDir) {
   const double renderUs = measureRenderUs(rt, 20);
   check(backend.files.count("/apps/sign/data/sign.txt") == 1, "sign persisted sign.txt to jailed data/");
 
-  std::printf("[PERF] sign:         wasm=%zu B (%.1f KiB) | load=%.2f ms | render=%.1f us | mem=%llu KiB\n",
-              wasmBytes, wasmBytes / 1024.0, loadMs, renderUs,
-              static_cast<unsigned long long>(rt.memoryUsageBytes() / 1024));
+  std::printf("[PERF] sign:         wasm=%zu B (%.1f KiB) | load=%.2f ms | render=%.1f us | mem=%llu KiB\n", wasmBytes,
+              wasmBytes / 1024.0, loadMs, renderUs, static_cast<unsigned long long>(rt.memoryUsageBytes() / 1024));
 }
 
 void testWeatherNetworkAndPerms(const std::string& examplesDir) {

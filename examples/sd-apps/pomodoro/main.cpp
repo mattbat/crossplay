@@ -253,9 +253,8 @@ CP_EXPORT("cp_test_display_seconds") int32_t cp_test_display_seconds(int32_t rem
 }
 
 CP_EXPORT("cp_test_ring_segments") int32_t cp_test_ring_segments(int32_t leftSec, int32_t totalSec, int32_t segs) {
-  return static_cast<int32_t>(
-      pomodoro::ringSegmentsLeft(static_cast<uint32_t>(leftSec), static_cast<uint32_t>(totalSec),
-                                 static_cast<uint32_t>(segs)));
+  return static_cast<int32_t>(pomodoro::ringSegmentsLeft(static_cast<uint32_t>(leftSec),
+                                                         static_cast<uint32_t>(totalSec), static_cast<uint32_t>(segs)));
 }
 
 CP_EXPORT("cp_test_alarm_hz") int32_t cp_test_alarm_hz(int32_t elapsedMs) {

@@ -55,8 +55,9 @@ void SdAppLauncherActivity::scanCard() {
     entries_.push_back(Entry{std::string(slug), manifest});
   }
 
-  std::sort(entries_.begin(), entries_.end(),
-            [](const Entry& a, const Entry& b) { return std::string(a.manifest.title) < std::string(b.manifest.title); });
+  std::sort(entries_.begin(), entries_.end(), [](const Entry& a, const Entry& b) {
+    return std::string(a.manifest.title) < std::string(b.manifest.title);
+  });
 }
 
 void SdAppLauncherActivity::openSelected() {

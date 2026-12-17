@@ -167,8 +167,7 @@ class SdAppActivity::Backend final : public sdapps::HostBackend {
       return;
     }
     if (mappedInput_.wasScreenTapped(x, y)) {
-      const sdapps::TouchType kind =
-          mappedInput_.tapWasHeldLong() ? sdapps::TouchType::Hold : sdapps::TouchType::Tap;
+      const sdapps::TouchType kind = mappedInput_.tapWasHeldLong() ? sdapps::TouchType::Hold : sdapps::TouchType::Tap;
       touch_ = {static_cast<int32_t>(kind), x, y, 0, 0};
       hasTouch_ = true;
       return;
@@ -194,15 +193,13 @@ class SdAppActivity::Backend final : public sdapps::HostBackend {
   }
   void displayClear(const bool black) override { renderer_.clearScreen(black ? 0x00 : 0xFF); }
   void displayPixel(const int32_t x, const int32_t y, const bool black) override { renderer_.drawPixel(x, y, black); }
-  void displayLine(const int32_t x0, const int32_t y0, const int32_t x1, const int32_t y1,
-                   const bool black) override {
+  void displayLine(const int32_t x0, const int32_t y0, const int32_t x1, const int32_t y1, const bool black) override {
     renderer_.drawLine(x0, y0, x1, y1, black);
   }
   void displayRect(const int32_t x, const int32_t y, const int32_t w, const int32_t h, const bool black) override {
     renderer_.drawRect(x, y, w, h, black);
   }
-  void displayFillRect(const int32_t x, const int32_t y, const int32_t w, const int32_t h,
-                       const bool black) override {
+  void displayFillRect(const int32_t x, const int32_t y, const int32_t w, const int32_t h, const bool black) override {
     renderer_.fillRect(x, y, w, h, black);
   }
   void displayCircle(const int32_t cx, const int32_t cy, const int32_t r, const bool black) override {

@@ -29,7 +29,8 @@ struct M3Function;
 namespace sdapps {
 
 constexpr uint32_t kDefaultStackBytes = 16 * 1024;
-constexpr uint64_t kDefaultCallGasUnits = 500000000000ULL;  // ~5e11 gas units (supports 7-ply AI while trapping infinite loops)
+constexpr uint64_t kDefaultCallGasUnits =
+    500000000000ULL;  // ~5e11 gas units (supports 7-ply AI while trapping infinite loops)
 
 struct RuntimeConfig {
   const char* appsRoot = "/apps";

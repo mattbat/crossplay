@@ -63,6 +63,8 @@ fi
 # found by diff. The fork-written files in that directory (MichiBridge, the shim)
 # are excluded with it deliberately: half a directory in a different brace style
 # reads as an accident.
+# src/apps_local/sdapps/wasm3/ is vendored wasm3 (MIT C core), kept in its
+# upstream style so future syncs stay clean, matching src/apps_local/go/michi/.
 # Keep the no-match case non-fatal: grep returns 1 when no files match,
 # which is expected when there are no modified C/C++ files.
 set +o pipefail
@@ -75,8 +77,9 @@ git ls-files  --exclude-standard ${GIT_LS_FILES_FLAGS} \
     | grep -v -E '^lib/decNumber/third_party/' \
     | grep -v -E '^lib/zstd/' \
     | grep -v -E '^src/apps_local/go/michi/' \
+    | grep -v -E '^src/apps_local/sdapps/wasm3/' \
     | xargs -r "${CLANG_FORMAT_BIN}" -style=file "${CLANG_FORMAT_ACTION[@]}"
-CLANG_FORMAT_STATUS=${PIPESTATUS[7]}
+CLANG_FORMAT_STATUS=${PIPESTATUS[10]}
 # Restore strict pipeline failure handling for the rest of the script.
 set -o pipefail
 

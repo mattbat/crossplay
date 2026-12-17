@@ -180,13 +180,12 @@ void* m3_Realloc_Impl (void* i_ptr, size_t i_newSize, size_t i_oldSize)
 #else
     void* newPtr = realloc(i_ptr, i_newSize);
 
-    if (M3_LIKELY(newPtr)) {
+    if (newPtr) {
         if (i_newSize > i_oldSize) {
             memset((u8*)newPtr + i_oldSize, 0x0, i_newSize - i_oldSize);
         }
-        return newPtr;
     }
-    return NULL;
+    return newPtr;
 #endif
 }
 

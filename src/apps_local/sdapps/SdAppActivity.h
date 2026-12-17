@@ -19,8 +19,8 @@ class SdAppActivity final : public Activity {
                 sdapps::Manifest manifest);
   ~SdAppActivity() override;
 
-  static std::unique_ptr<Activity> create(GfxRenderer& renderer, MappedInputManager& mappedInput,
-                                          std::string appsRoot, std::string slug, sdapps::Manifest manifest);
+  static std::unique_ptr<Activity> create(GfxRenderer& renderer, MappedInputManager& mappedInput, std::string appsRoot,
+                                          std::string slug, sdapps::Manifest manifest);
 
   void onEnter() override;
   void onExit() override;

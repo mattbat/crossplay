@@ -1286,6 +1286,7 @@ d_m3Op(CallRawFunction)
             pushBacktraceFrame();
         }
     }
+    // cppcheck-suppress returnDanglingLifetime
     forwardTrap(possible_trap);
 }
 
