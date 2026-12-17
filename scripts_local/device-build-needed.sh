@@ -253,6 +253,8 @@ classify() {
     # wording and exactly right about its firmware.
     docs/*|site/*|host-tests/*|server/*|tools_local/*) echo "no no"   ;;
     .github/*|.githooks/*|.skills/*|bin/*)            echo "no no"   ;;
+    # CUSTOM FORK: personal Windows sync/flash helpers and fork project docs.
+    scripts_custom/*|docs_custom/*)                   echo "no no"   ;;
   esac
 }
 
