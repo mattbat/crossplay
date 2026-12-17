@@ -33,7 +33,7 @@ and copy `manifest.json` + `app.wasm` into `/apps/<slug>/` on the SD card.
   data/            # created on demand; app's sandboxed read/write directory
 ```
 
-`<slug>` must be 1–32 characters of `[a-z0-9_-]` starting with `[a-z0-9]`.
+`<slug>` must be 1-32 characters of `[a-z0-9_-]` starting with `[a-z0-9]`.
 
 ### `manifest.json`
 
@@ -52,7 +52,7 @@ and copy `manifest.json` + `app.wasm` into `/apps/<slug>/` on the SD card.
 
 | Field | Required | Rules |
 |---|---|---|
-| `title` | yes | 1–24 printable ASCII chars |
+| `title` | yes | 1-24 printable ASCII chars |
 | `api_version` | yes | Must equal `1` |
 | `entry` | no | Default `"app.wasm"`; single filename ending in `.wasm` |
 | `version` | no | Up to 24 chars |
@@ -63,11 +63,11 @@ and copy `manifest.json` + `app.wasm` into `/apps/<slug>/` on the SD card.
 ## Host ABI v1 (`env.cp_*`)
 
 Guest modules export standard lifecycle functions (`extern "C"`):
-- `app_enter()` *(optional)* — called once on entry
-- `app_loop()` *(optional)* — called each tick; poll input, update timers, call `cp_app_request_update()` or `cp_app_leave()`
-- `app_render()` — draw the frame and call `cp_display_flush(mode)`
-- `app_sleep()` *(optional)* — called before deep sleep
-- `app_exit()` *(optional)* — called on exit before the runtime is destroyed
+- `app_enter()` *(optional)* -- called once on entry
+- `app_loop()` *(optional)* -- called each tick; poll input, update timers, call `cp_app_request_update()` or `cp_app_leave()`
+- `app_render()` -- draw the frame and call `cp_display_flush(mode)`
+- `app_sleep()` *(optional)* -- called before deep sleep
+- `app_exit()` *(optional)* -- called on exit before the runtime is destroyed
 
 See [`sdk/crossplay_sdk.h`](../sdk/crossplay_sdk.h) for the C++20 wrapper and
 [`src/apps_local/sdapps/SdAppHostApi.h`](../src/apps_local/sdapps/SdAppHostApi.h)

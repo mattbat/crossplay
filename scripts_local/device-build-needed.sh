@@ -252,6 +252,7 @@ classify() {
     # reason, and until then the page a person reads is one release old in its
     # wording and exactly right about its firmware.
     docs/*|site/*|host-tests/*|server/*|tools_local/*) echo "no no"   ;;
+    sdk/*|examples/*)                                 echo "no no"   ;;
     .github/*|.githooks/*|.skills/*|bin/*)            echo "no no"   ;;
   esac
 }

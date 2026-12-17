@@ -53,7 +53,8 @@ checked against `crosspoint/develop`, so a row that stops being true is a test
 failure rather than something the next reader has to notice.
 
 **The fork's cross-cutting docs also live at the root**: how to build an app
-(`building-apps.md`), how it should look (`design-language.md`), what the
+(`building-apps.md`), how to build and run dynamically loaded WebAssembly SD
+apps (`sd-apps.md`), how it should look (`design-language.md`), what the
 project is (`identity.md`), the shelf contract (`shelf.md`), the two real
 buttons (`buttons.md`), what scale does to games (`games-at-scale.md`), how to
 reflash and inspect a device over Wi-Fi with no cable
