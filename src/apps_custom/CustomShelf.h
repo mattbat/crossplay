@@ -2,7 +2,7 @@
 
 // Isolated registry for your custom apps in the third Home folder ("My Apps").
 //
-// Add new custom apps here — you never need to edit CrossPlay files again.
+// Add new custom apps here -- you never need to edit CrossPlay files again.
 // Titles must be <= shelf::MAX_ITEM_TITLE (24 chars) and every row must have
 // a non-null 32px icon (checked at compile time by src/apps_local/Shelf.cpp).
 //
