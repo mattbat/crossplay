@@ -1,0 +1,189 @@
+name: Custom CI
+
+# FORK CHANGE: Personal CI workflow for the `custom` fork branch.
+# Runs ONLY when changes are pushed to `custom` or opened as a PR against
+# `custom` (no nightly build when nothing has changed).
+# Builds Seeed Sticky release firmware + desktop simulator, runs unit/host
+# tests, and checks clang-format-21.
+
+on:
+  push:
+    branches:
+      - custom
+    paths-ignore:
+      - 'docs/**'
+      - 'docs_custom/**'
+      - '**.md'
+      - '!docs/release-notes.md'
+      - '!docs/release-body.md'
+  pull_request:
+    branches:
+      - custom
+    paths-ignore:
+      - 'docs/**'
+      - 'docs_custom/**'
+      - '**.md'
+      - '!docs/release-notes.md'
+      - '!docs/release-body.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: custom-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build-sticky:
+    name: Build Sticky Firmware
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "latest"
+          enable-cache: false
+
+      - name: Install PlatformIO Core (pioarduino)
+        run: |
+          uv pip install --system -U https://github.com/pioarduino/platformio-core/archive/refs/tags/v6.1.19.zip
+          uv pip install --system -U "littlefs-python>=0.16.0" "fatfs-ng>=0.1.14" "pyyaml>=6.0.2" \
+            "rich-click>=1.8.6" "zopfli>=0.2.2" "intelhex>=2.3.0" "rich>=14.0.0" "urllib3<2" \
+            "cryptography>=45.0.3" "certifi>=2025.8.3" "ecdsa>=0.19.1" "bitstring>=4.3.1" \
+            "reedsolo>=1.5.3,<1.8" "esp-idf-size>=2.0.0" "esp-coredump>=1.14.0"
+
+      - name: Cache PlatformIO packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-sticky-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+          restore-keys: pio-sticky-${{ runner.os }}-
+
+      - name: Build Seeed Sticky firmware
+        run: |
+          PLATFORMIO_BUILD_FLAGS="-fstack-usage -fcallgraph-info=su" \
+            pio run -e gh_release_sticky
+
+      - name: Verify stack budget and board identity
+        run: |
+          set -euo pipefail
+          python3 scripts_local/stack_budget.py --build-dir .pio/build/gh_release_sticky
+          FW=".pio/build/gh_release_sticky/firmware.bin"
+          grep -aFq "CROSSPOINT-BOARD-V1:sticky;" "$FW" || {
+            echo "error: sticky board tag missing from $FW" >&2
+            exit 1
+          }
+          cp "$FW" firmware-sticky.bin
+          ls -lh firmware-sticky.bin
+
+      - name: Upload Sticky firmware artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-sticky-${{ github.sha }}
+          path: firmware-sticky.bin
+          retention-days: 14
+
+  build-simulator:
+    name: Build Simulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "latest"
+
+      - name: Install PlatformIO Core
+        run: uv pip install --system -U https://github.com/pioarduino/platformio-core/archive/refs/tags/v6.1.19.zip
+
+      - name: Cache PlatformIO packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-sim-${{ runner.os }}-${{ hashFiles('platformio.ini', 'platformio.sim.ini') }}
+          restore-keys: pio-sim-${{ runner.os }}-
+
+      - name: Install simulator host libraries
+        run: sudo apt-get update && sudo apt-get install -y libsdl2-dev libssl-dev
+
+      - name: Build desktop simulator
+        run: pio run -e simulator_x4_pro
+
+  unit-and-host-tests:
+    name: Unit & Host Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build
+
+      - name: Cache googletest source
+        uses: actions/cache@v4
+        with:
+          path: build/test/_deps/googletest-src
+          key: ${{ runner.os }}-googletest-${{ hashFiles('test/CMakeLists.txt') }}
+
+      - name: Build and run CMake unit tests
+        run: |
+          cmake -S test -B build/test -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/test
+          ctest --test-dir build/test --output-on-failure -j
+
+      - name: Fetch upstream tip for docs ownership checks
+        run: |
+          git fetch --no-tags --shallow-since='6 months ago' \
+            https://github.com/crosspoint-reader/crosspoint-reader.git \
+            develop:refs/remotes/crosspoint/develop
+          git rev-parse --verify crosspoint/develop
+
+      - name: Run host tests
+        run: |
+          for suite in host-tests/*/run.sh; do
+            case "$suite" in */relwatch/*) continue;; esac
+            echo "=== Running $suite ==="
+            bash "$suite"
+          done
+
+  clang-format:
+    name: Formatting (clang-format-21)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - name: Install clang-format-21
+        run: |
+          wget -q https://apt.llvm.org/llvm.sh
+          chmod +x llvm.sh
+          sudo ./llvm.sh 21
+          sudo apt-get update
+          sudo apt-get install -y clang-format-21
+
+      - name: Check formatting
+        run: |
+          PATH="/usr/lib/llvm-21/bin:$PATH" ./bin/clang-format-fix
+          git diff --exit-code || (echo "Run bin/clang-format-fix with clang-format 21 and commit the result" && exit 1)

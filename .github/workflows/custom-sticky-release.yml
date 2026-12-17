@@ -1,8 +1,8 @@
 name: Custom Sticky Release
 
-# Builds firmware-sticky.bin for the Seeed reTerminal Sticky from your custom
-# fork and publishes it to GitHub Releases so Settings -> Check for Updates on
-# the Sticky can install updates over Wi-Fi.
+# FORK CHANGE: Builds firmware-sticky.bin for the Seeed reTerminal Sticky from
+# your custom fork and publishes it to GitHub Releases so Settings -> Check for
+# Updates on the Sticky can install updates over Wi-Fi.
 #
 # Triggers:
 #   1. Push a CalVer tag like `v2026.12.1` (won't collide with upstream v1.x.y)

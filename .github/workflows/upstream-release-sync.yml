@@ -1,0 +1,309 @@
+name: Nightly Upstream Release Sync
+
+# FORK CHANGE: Lightweight nightly check for new releases of ma-r-s/crossplay.
+# - If no new upstream release exists, exits in ~15 seconds without building.
+# - If a new upstream release is found, pulls the release, merges it with your
+#   `custom` branch changes into `sync/upstream-<tag>`, builds firmware-sticky.bin
+#   and runs tests, uploads the preview firmware artifact, and opens a PR against
+#   `custom` so you can test before merging.
+# - If the merge has conflicts, opens an Issue listing the conflicting files and
+#   the exact local sync command.
+
+on:
+  schedule:
+    # Daily at 08:00 UTC (2:00 AM CST / 3:00 AM CDT).
+    - cron: '0 8 * * *'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Optional upstream release tag to sync (leave blank for latest release)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: upstream-release-sync
+  cancel-in-progress: false
+
+env:
+  UPSTREAM_REPO: ma-r-s/crossplay
+
+jobs:
+  check:
+    name: Check for new upstream release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      status: ${{ steps.check.outputs.status }}
+      tag: ${{ steps.check.outputs.tag }}
+      release_url: ${{ steps.check.outputs.release_url }}
+      release_title: ${{ steps.check.outputs.release_title }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: custom
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Query latest upstream release
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+
+          if [[ -n "${INPUT_TAG}" ]]; then
+            API_PATH="repos/${UPSTREAM_REPO}/releases/tags/${INPUT_TAG}"
+          else
+            API_PATH="repos/${UPSTREAM_REPO}/releases/latest"
+          fi
+
+          RELEASE_JSON="$(gh api "${API_PATH}")"
+          TAG="$(printf '%s' "${RELEASE_JSON}" | jq -r '.tag_name')"
+          URL="$(printf '%s' "${RELEASE_JSON}" | jq -r '.html_url')"
+          TITLE="$(printf '%s' "${RELEASE_JSON}" | jq -r '.name // .tag_name')"
+
+          if [[ -z "${TAG}" || "${TAG}" == "null" ]]; then
+            echo "No upstream release found."
+            echo "status=none" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "Upstream release: ${TAG} (${URL})"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "release_url=${URL}" >> "$GITHUB_OUTPUT"
+          echo "release_title=${TITLE}" >> "$GITHUB_OUTPUT"
+
+          # Fetch the upstream release tag commit to check ancestry against custom
+          git remote add upstream "https://github.com/${UPSTREAM_REPO}.git"
+          git fetch --no-tags upstream "refs/tags/${TAG}:refs/tags/${TAG}"
+
+          if git merge-base --is-ancestor "${TAG}^{commit}" HEAD; then
+            echo "Upstream release ${TAG} is already merged into custom. Nothing to do."
+            echo "status=up_to_date" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          BRANCH="sync/upstream-${TAG}"
+          OPEN_PR="$(gh pr list --repo "${GITHUB_REPOSITORY}" --head "${BRANCH}" --base custom --state open --json number --jq '.[0].number // empty')"
+          if [[ -n "${OPEN_PR}" ]]; then
+            echo "Sync PR #${OPEN_PR} for ${TAG} is already open. Skipping."
+            echo "status=pr_exists" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "New upstream release ${TAG} detected!"
+          echo "status=update_available" >> "$GITHUB_OUTPUT"
+
+  sync-and-build:
+    name: Merge, Build & Open PR (${{ needs.check.outputs.tag }})
+    needs: check
+    if: needs.check.outputs.status == 'update_available'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: custom
+          fetch-depth: 0
+          fetch-tags: true
+          submodules: recursive
+
+      - name: Merge upstream release into sync branch
+        id: merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.check.outputs.tag }}
+          RELEASE_URL: ${{ needs.check.outputs.release_url }}
+        run: |
+          set -euo pipefail
+          BRANCH="sync/upstream-${TAG}"
+          echo "branch=${BRANCH}" >> "$GITHUB_OUTPUT"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git remote add upstream "https://github.com/${UPSTREAM_REPO}.git"
+          git fetch upstream --tags
+
+          # Mirror the upstream release tag into origin so host tests always have tags
+          git push origin "refs/tags/${TAG}" || true
+
+          # Keep clean `xteink` mirror branch fast-forwarded when possible
+          if git fetch origin xteink:refs/heads/xteink 2>/dev/null; then
+            if git merge-base --is-ancestor refs/heads/xteink "${TAG}^{commit}"; then
+              git push origin "${TAG}^{commit}:refs/heads/xteink" || true
+            fi
+          fi
+
+          git checkout -B "${BRANCH}" origin/custom
+
+          set +e
+          git merge --no-edit -m "chore: merge upstream CrossPlay ${TAG} into custom" "${TAG}"
+          MERGE_RC=$?
+          set -e
+
+          if [[ "${MERGE_RC}" -ne 0 ]]; then
+            CONFLICTS="$(git diff --name-only --diff-filter=U || true)"
+            git merge --abort || true
+            echo "merged=false" >> "$GITHUB_OUTPUT"
+
+            ISSUE_TITLE="Upstream CrossPlay ${TAG} needs manual merge"
+            EXISTING_ISSUE="$(gh issue list --repo "${GITHUB_REPOSITORY}" --state open --search "\"${ISSUE_TITLE}\" in:title" --json number --jq '.[0].number // empty')"
+            BODY=$(cat <<EOF
+          A new upstream CrossPlay release is available: **[${TAG}](${RELEASE_URL})**, but merging it into \`custom\` automatically hit merge conflicts.
+
+          ### Conflicting files
+          \`\`\`
+          ${CONFLICTS}
+          \`\`\`
+
+          ### How to resolve locally
+          \`\`\`powershell
+          cd C:\Users\matth\repos\crossplay
+          .\scripts_custom\sync-crossplay.ps1
+          \`\`\`
+          Resolve the conflicts, commit, push, and let **Custom CI** verify the Sticky build.
+          EOF
+            )
+            if [[ -n "${EXISTING_ISSUE}" ]]; then
+              gh issue comment "${EXISTING_ISSUE}" --repo "${GITHUB_REPOSITORY}" --body "${BODY}"
+            else
+              gh issue create --repo "${GITHUB_REPOSITORY}" --title "${ISSUE_TITLE}" --body "${BODY}"
+            fi
+            exit 0
+          fi
+
+          git submodule update --init --recursive
+          git push --force-with-lease origin "HEAD:refs/heads/${BRANCH}"
+          echo "merged=true" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Python
+        if: steps.merge.outputs.merged == 'true'
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Install uv
+        if: steps.merge.outputs.merged == 'true'
+        uses: astral-sh/setup-uv@v7
+        with:
+          version: "latest"
+          enable-cache: false
+
+      - name: Install PlatformIO Core (pioarduino)
+        if: steps.merge.outputs.merged == 'true'
+        run: |
+          uv pip install --system -U https://github.com/pioarduino/platformio-core/archive/refs/tags/v6.1.19.zip
+          uv pip install --system -U "littlefs-python>=0.16.0" "fatfs-ng>=0.1.14" "pyyaml>=6.0.2" \
+            "rich-click>=1.8.6" "zopfli>=0.2.2" "intelhex>=2.3.0" "rich>=14.0.0" "urllib3<2" \
+            "cryptography>=45.0.3" "certifi>=2025.8.3" "ecdsa>=0.19.1" "bitstring>=4.3.1" \
+            "reedsolo>=1.5.3,<1.8" "esp-idf-size>=2.0.0" "esp-coredump>=1.14.0"
+
+      - name: Cache PlatformIO packages
+        if: steps.merge.outputs.merged == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-sticky-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+          restore-keys: pio-sticky-${{ runner.os }}-
+
+      - name: Build Sticky firmware and verify stack
+        id: build
+        if: steps.merge.outputs.merged == 'true'
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          PLATFORMIO_BUILD_FLAGS="-fstack-usage -fcallgraph-info=su" \
+            pio run -e gh_release_sticky
+          python3 scripts_local/stack_budget.py --build-dir .pio/build/gh_release_sticky
+          FW=".pio/build/gh_release_sticky/firmware.bin"
+          grep -aFq "CROSSPOINT-BOARD-V1:sticky;" "$FW"
+          cp "$FW" firmware-sticky.bin
+          ls -lh firmware-sticky.bin
+
+      - name: Upload preview Sticky firmware artifact
+        if: steps.merge.outputs.merged == 'true' && steps.build.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-sticky-sync-${{ needs.check.outputs.tag }}
+          path: firmware-sticky.bin
+          retention-days: 30
+
+      - name: Run CMake unit tests and host tests
+        id: tests
+        if: steps.merge.outputs.merged == 'true'
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          sudo apt-get update && sudo apt-get install -y cmake ninja-build
+          cmake -S test -B build/test -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/test
+          ctest --test-dir build/test --output-on-failure -j
+
+          git fetch --no-tags --shallow-since='6 months ago' \
+            https://github.com/crosspoint-reader/crosspoint-reader.git \
+            develop:refs/remotes/crosspoint/develop
+          for suite in host-tests/*/run.sh; do
+            case "$suite" in */relwatch/*) continue;; esac
+            echo "=== Running $suite ==="
+            bash "$suite"
+          done
+
+      - name: Open sync pull request
+        if: steps.merge.outputs.merged == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.check.outputs.tag }}
+          RELEASE_URL: ${{ needs.check.outputs.release_url }}
+          BRANCH: ${{ steps.merge.outputs.branch }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+          TESTS_OUTCOME: ${{ steps.tests.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          NOTES="$(gh api "repos/${UPSTREAM_REPO}/releases/tags/${TAG}" --jq '.body // "_No release notes provided._"')"
+
+          BUILD_BADGE="PASS"
+          [[ "${BUILD_OUTCOME}" != "success" ]] && BUILD_BADGE="FAIL"
+          TESTS_BADGE="PASS"
+          [[ "${TESTS_OUTCOME}" != "success" ]] && TESTS_BADGE="FAIL"
+
+          cat > /tmp/pr_body.md <<EOF
+          Automated upstream sync for CrossPlay **[${TAG}](${RELEASE_URL})** merged with your \`custom\` changes.
+
+          ### Verification
+          | Check | Status |
+          |---|---|
+          | Seeed Sticky Firmware Build & Stack Check | **${BUILD_BADGE}** |
+          | Unit & Host Tests | **${TESTS_BADGE}** |
+          | Workflow Run & Artifact | [View run & download \`firmware-sticky.bin\`](${RUN_URL}) |
+
+          ### How to test before merging
+          1. Download \`firmware-sticky-sync-${TAG}\` from the [workflow run artifacts](${RUN_URL}) and flash it over Wi-Fi Developer Mode (\`.\scripts_custom\wifi-flash.ps1\`), or test in your local simulator.
+          2. Once happy, merge this PR into \`custom\`.
+          3. To push an OTA update to your Sticky, tag \`custom\` (e.g. \`git tag v2026.12.2 && git push origin v2026.12.2\`) or run **Custom Sticky Release** from Actions.
+
+          ---
+
+          ### Upstream Release Notes (${TAG})
+          ${NOTES}
+          EOF
+
+          gh pr create \
+            --repo "${GITHUB_REPOSITORY}" \
+            --base custom \
+            --head "${BRANCH}" \
+            --title "Sync upstream CrossPlay ${TAG}" \
+            --body-file /tmp/pr_body.md
+
+      - name: Fail job if build or tests failed
+        if: steps.merge.outputs.merged == 'true' && (steps.build.outcome != 'success' || steps.tests.outcome != 'success')
+        run: |
+          echo "PR was opened for inspection, but build (${{ steps.build.outcome }}) or tests (${{ steps.tests.outcome }}) failed."
+          exit 1
