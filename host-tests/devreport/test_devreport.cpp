@@ -384,13 +384,14 @@ void testIsOwnHost() {
   check(!devreport::isOwnHost(nullptr), "null is not ours");
 }
 
-// CUSTOM FORK: OTA checks point at mattbat/crossplay GitHub Releases instead
-// of upstream's site/repo (ReleaseSources.h), so no device report headers are
-// sent during update checks.
+// CUSTOM FORK: OTA checks point at mattbat/crossplay-extended GitHub Releases
+// instead of upstream's site/repo (ReleaseSources.h), so no device report
+// headers are sent during update checks.
 void testReleaseSources() {
   check(release_sources::kCount == 1, "one source: fork github releases");
   check(!devreport::reportsTo(true, release_sources::kUrls[0]), "fork github releases does not carry device reports");
-  check(std::string(release_sources::kUrls[0]) == "https://api.github.com/repos/mattbat/crossplay/releases/latest",
+  check(std::string(release_sources::kUrls[0]) ==
+            "https://api.github.com/repos/mattbat/crossplay-extended/releases/latest",
         "fork github releases/latest");
 }
 

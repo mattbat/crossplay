@@ -1,3 +1,13 @@
+> **CrossPlay Extended** (fork of [ma-r-s/crossplay](https://github.com/ma-r-s/crossplay))
+>
+> This is an **unofficial personal fork** of CrossPlay (`mattbat/crossplay-extended`), adding isolated native C++ custom apps under **My Apps**, fork-hosted Wi-Fi OTA releases for the Seeed reTerminal Sticky, and automated nightly upstream release sync PRs.
+>
+> - Fork overview, branches, and workflows: [docs_custom/PROJECT.md](docs_custom/PROJECT.md)
+> - Adding native C++ custom apps & upstreaming to CrossPlay: [src/apps_custom/README.md](src/apps_custom/README.md)
+> - Active branches: **`custom`** (default, active fork) and **`xteink`** (clean mirror of upstream `ma-r-s/crossplay:xteink`).
+
+---
+
 <h1 align="center">
   <img src="site/assets/logo.svg#gh-light-mode-only" width="72" alt="CrossPlay"><img src="site/assets/logo-dark.svg#gh-dark-mode-only" width="72" alt="CrossPlay"><br>
   CrossPlay

@@ -166,6 +166,6 @@ jobs:
             gh release upload "$TAG" firmware-sticky.bin --clobber
           else
             gh release create "$TAG" firmware-sticky.bin \
-              --title "Custom CrossPlay ${TAG} (Seeed Sticky)" \
-              --notes "Custom CrossPlay build for Seeed reTerminal Sticky (version \`${VERSION}\`). Install via **Settings -> Check for Updates** on the Sticky, or flash \`firmware-sticky.bin\` over Wi-Fi Developer Mode."
+              --title "CrossPlay Extended ${TAG} (Seeed Sticky)" \
+              --notes "CrossPlay Extended build for Seeed reTerminal Sticky (version \`${VERSION}\`). Install via **Settings -> Check for Updates** on the Sticky, or flash \`firmware-sticky.bin\` over Wi-Fi Developer Mode."
           fi
