@@ -27,6 +27,8 @@
 #include "hackernews/HackerNewsActivity.h"
 #include "hearts/HeartsActivity.h"
 #include "hex/HexActivity.h"
+#include "hive/HiveActivity.h"
+#include "hive/HiveIcons.h"
 #include "insider/InsiderActivity.h"
 #include "instapaper/InstapaperActivity.h"
 #include "jaipur/JaipurActivity.h"
@@ -90,6 +92,7 @@ constexpr shelf::Item kGames[] = {
     {"WORDLE", &icon_wordle_32, &WordleActivity::create},
     {"TRAIN TRACKS", &icon_traintracks_32, &TrainTracksActivity::create},
     {"AZUL", &icon_azul_32, &AzulActivity::create},
+    {"HIVE", &hiveicons::icon_hive_32, &HiveActivity::create},
 };
 constexpr shelf::Item kApps[] = {
     {"STUDY", &icon_study_32, &StudyActivity::create},

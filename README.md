@@ -36,7 +36,7 @@ devices with an 800x480 panel, capacitive touch and two physical buttons
 (three on the Sticky; the design uses the two shared buttons), and
 [CrossPoint](https://crosspointreader.com/) already makes them good at reading.
 CrossPlay is firmware that keeps all of that and adds the other things a screen
-that holds still is good at: **27 games and 13 apps**,
+that holds still is good at: **28 games and 13 apps**,
 spaced-repetition flashcards, comics, a read-later queue, and two devices that
 play together with nothing to set up.
 
@@ -87,6 +87,7 @@ the import lands a real pack instead of failing on an unreachable host.
 | **Wordle**       | Six guesses for the day's word, with every past day in an archive.           |
 | **Train Tracks** | Connect the two stations with a single continuous set of train tracks that matches every edge count. |
 | **Azul**         | Tile drafting for two: fill pattern lines, build a 5x5 wall, solo or nearby. |
+| **Hive**         | Base 5 Bugs hex strategy: surround the opponent's Queen Bee, solo or nearby. |
 
 ### Apps
 
@@ -114,8 +115,8 @@ browser are theirs and stay theirs.
 
 ### Two devices, nothing to type
 
-Twelve of the games play over **PLAY NEARBY**: Chess, Checkers, Connect Four,
-Yahtzee, Knucklebones, Battleship, Jaipur, Sea Salt, Toy Battle, Go, Hex and Azul. Put
+Thirteen of the games play over **PLAY NEARBY**: Chess, Checkers, Connect Four,
+Yahtzee, Knucklebones, Battleship, Jaipur, Sea Salt, Toy Battle, Go, Hex, Azul and Hive. Put
 two devices next to each other and they find one another. No pairing screen, no
 room code, no account, no router, no internet.
 
