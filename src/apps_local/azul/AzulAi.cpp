@@ -305,7 +305,8 @@ bool chooseAiMove(const Game& game, const Difficulty difficulty, uint32_t& rng, 
   if (!found) return false;
   if (difficulty == Difficulty::Easy) {
     // Pick among the top candidates, favouring the best two.
-    const int idx = topCount > 1 && (nextRng(rng) % 3u) == 0 ? static_cast<int>(nextRng(rng) % static_cast<uint32_t>(topCount)) : 0;
+    const int idx =
+        topCount > 1 && (nextRng(rng) % 3u) == 0 ? static_cast<int>(nextRng(rng) % static_cast<uint32_t>(topCount)) : 0;
     outMove = top[idx].move;
   } else {
     outMove = bestMove;

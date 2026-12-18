@@ -173,8 +173,8 @@ bool unpack(const char* text, Save& save) {
   int lastScore = 0;
   int lastOpp = 0;
   uint8_t wall[azul::kWallSize] = {};
-  bool ornamentOk = r.readBound(hasHist, 1) && r.readBound(won, 1) && r.readInt(lastScore, 10000) &&
-                    r.readInt(lastOpp, 10000);
+  bool ornamentOk =
+      r.readBound(hasHist, 1) && r.readBound(won, 1) && r.readInt(lastScore, 10000) && r.readInt(lastOpp, 10000);
   for (int i = 0; ornamentOk && i < azul::kWallSize; ++i) {
     ornamentOk = r.readBound(wall[i], 0x1Fu);
   }
@@ -214,11 +214,11 @@ bool unpack(const char* text, Save& save) {
     for (int m = 0; ok && m < azul::kMotifCount; ++m) ok = r.readBound(g.center[m], azul::kTilesPerMotif);
     for (int m = 0; ok && m < azul::kMotifCount; ++m) ok = r.readBound(g.bag[m], azul::kTilesPerMotif);
     for (int m = 0; ok && m < azul::kMotifCount; ++m) ok = r.readBound(g.lid[m], azul::kTilesPerMotif);
-    ok = ok && r.readBound(g.centerHasFirstPlayer, 1) && r.readBound(g.nextFirstPlayer, 1) &&
-         r.readBound(g.turn, 1) && r.readBound(g.round, 255) && r.readBound(g.phase, 2) &&
-         r.readBound(g.winner, 255) && r.readBound(g.hasLastMove, 1) && r.readBound(g.lastMover, 1) &&
-         r.readBound(g.lastSrc, azul::kSourceCenter) && r.readBound(g.lastMotif, azul::kNoMotif) &&
-         r.readBound(g.lastDest, azul::kDestFloor) && r.readBound(g.lastCount, azul::kTilesPerMotif);
+    ok = ok && r.readBound(g.centerHasFirstPlayer, 1) && r.readBound(g.nextFirstPlayer, 1) && r.readBound(g.turn, 1) &&
+         r.readBound(g.round, 255) && r.readBound(g.phase, 2) && r.readBound(g.winner, 255) &&
+         r.readBound(g.hasLastMove, 1) && r.readBound(g.lastMover, 1) && r.readBound(g.lastSrc, azul::kSourceCenter) &&
+         r.readBound(g.lastMotif, azul::kNoMotif) && r.readBound(g.lastDest, azul::kDestFloor) &&
+         r.readBound(g.lastCount, azul::kTilesPerMotif);
     if (ok && azul::tilesConserved(g)) {
       parsed.inProgress = true;
       parsed.seat = seat;

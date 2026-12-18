@@ -58,9 +58,8 @@ void drawHeader(toybox::Screen& screen, const char* title, const char* rightLabe
 void drawFirstPlayerToken(toybox::Screen& screen, const fui::Rect& rect) {
   auto& target = screen.target();
   target.fill(rect, fui::Paint::solid(fui::Color::Black));
-  const fui::Rect inner =
-      fui::makeRect(static_cast<int16_t>(rect.x + 3), static_cast<int16_t>(rect.y + 3),
-                    static_cast<int16_t>(rect.width - 6), static_cast<int16_t>(rect.height - 6));
+  const fui::Rect inner = fui::makeRect(static_cast<int16_t>(rect.x + 3), static_cast<int16_t>(rect.y + 3),
+                                        static_cast<int16_t>(rect.width - 6), static_cast<int16_t>(rect.height - 6));
   target.fill(inner, fui::Paint::solid(fui::Color::White));
   target.stroke(inner, fui::Paint::solid(fui::Color::Black), 1);
   const fui::FontId font = rect.height >= 34 ? toybox::kUiFont : toybox::kSmallFont;
@@ -91,12 +90,12 @@ void drawWallGhost(toybox::Screen& screen, const fui::Rect& rect, const uint8_t 
   switch (motif) {
     case 0: {
       // Mini star hint: 4-point small plus + center dot.
-      target.fill(fui::makeRect(static_cast<int16_t>(cx - 1), static_cast<int16_t>(cy - r), 2,
-                                static_cast<int16_t>(r * 2 + 1)),
-                  ink);
-      target.fill(fui::makeRect(static_cast<int16_t>(cx - r), static_cast<int16_t>(cy - 1),
-                                static_cast<int16_t>(r * 2 + 1), 2),
-                  ink);
+      target.fill(
+          fui::makeRect(static_cast<int16_t>(cx - 1), static_cast<int16_t>(cy - r), 2, static_cast<int16_t>(r * 2 + 1)),
+          ink);
+      target.fill(
+          fui::makeRect(static_cast<int16_t>(cx - r), static_cast<int16_t>(cy - 1), static_cast<int16_t>(r * 2 + 1), 2),
+          ink);
       target.fill(fui::makeRect(static_cast<int16_t>(cx - 2), static_cast<int16_t>(cy - 2), 5, 5), ink);
       break;
     }
@@ -251,9 +250,9 @@ void drawMotifTile(toybox::Screen& screen, const fui::Rect& rect, const uint8_t 
                       black);
           target.fill(fui::makeRect(static_cast<int16_t>(ix + 3), static_cast<int16_t>(iy + ih - 3 - dot), dot, dot),
                       black);
-          target.fill(fui::makeRect(static_cast<int16_t>(ix + iw - 3 - dot), static_cast<int16_t>(iy + ih - 3 - dot),
-                                    dot, dot),
-                      black);
+          target.fill(
+              fui::makeRect(static_cast<int16_t>(ix + iw - 3 - dot), static_cast<int16_t>(iy + ih - 3 - dot), dot, dot),
+              black);
         }
         break;
       }
@@ -281,9 +280,8 @@ void drawMotifTile(toybox::Screen& screen, const fui::Rect& rect, const uint8_t 
 
   if (selected) {
     // Bold outer selection halo in the gap around the tile.
-    const fui::Rect halo =
-        fui::makeRect(static_cast<int16_t>(rect.x - 3), static_cast<int16_t>(rect.y - 3),
-                      static_cast<int16_t>(rect.width + 6), static_cast<int16_t>(rect.height + 6));
+    const fui::Rect halo = fui::makeRect(static_cast<int16_t>(rect.x - 3), static_cast<int16_t>(rect.y - 3),
+                                         static_cast<int16_t>(rect.width + 6), static_cast<int16_t>(rect.height + 6));
     target.stroke(halo, black, 2);
   }
 }
@@ -440,22 +438,20 @@ void buildMenu(toybox::Screen& screen, const MenuModel& model) {
     for (int r = 0; r < kWallSize; ++r) displayWall[r] = static_cast<uint8_t>(1u << r);
   }
 
-  target.text(
-      toybox::inkCentred(fui::makeRect(ornamentBox.x + 12, static_cast<int16_t>(ornamentBox.y + 14),
-                                       static_cast<int16_t>(ornamentBox.width - 24), 24),
-                         toybox::kUiCut),
-      captionTop, textStyle(toybox::kUiFont, fui::TextAlign::Center));
+  target.text(toybox::inkCentred(fui::makeRect(ornamentBox.x + 12, static_cast<int16_t>(ornamentBox.y + 14),
+                                               static_cast<int16_t>(ornamentBox.width - 24), 24),
+                                 toybox::kUiCut),
+              captionTop, textStyle(toybox::kUiFont, fui::TextAlign::Center));
 
   const fui::Rect wallArea =
       fui::makeRect(static_cast<int16_t>(ornamentBox.x + 24), static_cast<int16_t>(ornamentBox.y + 52),
                     static_cast<int16_t>(ornamentBox.width - 48), static_cast<int16_t>(ornamentBox.height - 104));
   drawMiniWall(screen, wallArea, displayWall);
 
-  target.text(
-      toybox::inkCentred(fui::makeRect(ornamentBox.x + 12, static_cast<int16_t>(ornamentBox.bottom() - 36),
-                                       static_cast<int16_t>(ornamentBox.width - 24), 24),
-                         toybox::kTileCut),
-      captionBottom, textStyle(toybox::kSmallFont, fui::TextAlign::Center));
+  target.text(toybox::inkCentred(fui::makeRect(ornamentBox.x + 12, static_cast<int16_t>(ornamentBox.bottom() - 36),
+                                               static_cast<int16_t>(ornamentBox.width - 24), 24),
+                                 toybox::kTileCut),
+              captionBottom, textStyle(toybox::kSmallFont, fui::TextAlign::Center));
 }
 
 // --- Active Play Board ------------------------------------------------------
@@ -543,8 +539,7 @@ void buildBoard(toybox::Screen& screen, const BoardModel& model, BoardLayout& la
   const int16_t chipY = toybox::bandCenterY(screen, chipH);
   const fui::Rect helpRect =
       fui::makeRect(static_cast<int16_t>(band.right() - toybox::kMargin - helpW), chipY, helpW, chipH);
-  const fui::Rect viewRect =
-      fui::makeRect(static_cast<int16_t>(helpRect.x - chipGap - viewW), chipY, viewW, chipH);
+  const fui::Rect viewRect = fui::makeRect(static_cast<int16_t>(helpRect.x - chipGap - viewW), chipY, viewW, chipH);
 
   fui::ButtonProps viewBtn;
   viewBtn.label = model.viewingOpponent ? "YOURS" : "OPPONENT";
@@ -641,11 +636,11 @@ void buildBoard(toybox::Screen& screen, const BoardModel& model, BoardLayout& la
     drawDashedRect(screen, centerBox, 1);
   }
 
-  target.text(toybox::inkCentred(fui::makeRect(static_cast<int16_t>(centerBox.x + 8),
-                                               static_cast<int16_t>(centerBox.y + 4),
-                                               static_cast<int16_t>(centerBox.width - 16), 18),
-                                 toybox::kTileCut),
-              "CENTER POOL", textStyle(toybox::kSmallFont, fui::TextAlign::Left));
+  target.text(
+      toybox::inkCentred(fui::makeRect(static_cast<int16_t>(centerBox.x + 8), static_cast<int16_t>(centerBox.y + 4),
+                                       static_cast<int16_t>(centerBox.width - 16), 18),
+                         toybox::kTileCut),
+      "CENTER POOL", textStyle(toybox::kSmallFont, fui::TextAlign::Left));
 
   // Count active entries inside center ([1] token + up to 5 motif groups).
   int pileEntries = (game.centerHasFirstPlayer != 0 ? 1 : 0);
@@ -729,16 +724,16 @@ void buildBoard(toybox::Screen& screen, const BoardModel& model, BoardLayout& la
     }
   }
 
-  target.text(toybox::inkCentred(fui::makeRect(static_cast<int16_t>(statusBand.x + 6),
-                                               static_cast<int16_t>(statusBand.y + 4),
-                                               static_cast<int16_t>(statusBand.width - 12), 20),
-                                 toybox::kTileCut),
-              statusLine1, textStyle(toybox::kSmallFont, fui::TextAlign::Center));
+  target.text(
+      toybox::inkCentred(fui::makeRect(static_cast<int16_t>(statusBand.x + 6), static_cast<int16_t>(statusBand.y + 4),
+                                       static_cast<int16_t>(statusBand.width - 12), 20),
+                         toybox::kTileCut),
+      statusLine1, textStyle(toybox::kSmallFont, fui::TextAlign::Center));
   if (statusLine2[0] != '\0') {
-    target.text(toybox::inkCentred(fui::makeRect(static_cast<int16_t>(statusBand.x + 6),
-                                                 static_cast<int16_t>(statusBand.y + 24),
-                                                 static_cast<int16_t>(statusBand.width - 12), 18),
-                                   toybox::kTileCut),
+    target.text(toybox::inkCentred(
+                    fui::makeRect(static_cast<int16_t>(statusBand.x + 6), static_cast<int16_t>(statusBand.y + 24),
+                                  static_cast<int16_t>(statusBand.width - 12), 18),
+                    toybox::kTileCut),
                 statusLine2, textStyle(toybox::kSmallFont, fui::TextAlign::Center));
   }
 
@@ -749,21 +744,22 @@ void buildBoard(toybox::Screen& screen, const BoardModel& model, BoardLayout& la
   } else {
     std::snprintf(boardHeader, sizeof(boardHeader), "YOUR PATTERN LINES & WALL");
   }
-  target.text(toybox::inkCentred(fui::makeRect(rightPane.x, rightPane.y, static_cast<int16_t>(rightPane.width - 110), 22),
-                                 toybox::kTileCut),
-              boardHeader, textStyle(toybox::kSmallFont, fui::TextAlign::Left));
+  target.text(
+      toybox::inkCentred(fui::makeRect(rightPane.x, rightPane.y, static_cast<int16_t>(rightPane.width - 110), 22),
+                         toybox::kTileCut),
+      boardHeader, textStyle(toybox::kSmallFont, fui::TextAlign::Left));
 
   constexpr int kBagChars = 2 * toybox::kIntChars + toybox::literalChars("BAG  LID ") + 4;
   char bagBuf[kBagChars];
   std::snprintf(bagBuf, sizeof(bagBuf), "BAG %d  LID %d", bagTileCount(game), lidTileCount(game));
-  target.text(toybox::inkCentred(fui::makeRect(rightPane.x, rightPane.y, rightPane.width, 22), toybox::kTileCut), bagBuf,
-              textStyle(toybox::kSmallFont, fui::TextAlign::Right));
+  target.text(toybox::inkCentred(fui::makeRect(rightPane.x, rightPane.y, rightPane.width, 22), toybox::kTileCut),
+              bagBuf, textStyle(toybox::kSmallFont, fui::TextAlign::Right));
 
   // Pattern lines (5 cols) + arrow column + Wall (5 cols) = 450px total.
   const int16_t tileSize = 42;
   const int16_t colGap = 2;
   const int16_t rowStep = 50;
-  const int16_t blockW = static_cast<int16_t>(tileSize * 5 + colGap * 4);  // 218px
+  const int16_t blockW = static_cast<int16_t>(tileSize * 5 + colGap * 4);     // 218px
   const int16_t arrowW = static_cast<int16_t>(rightPane.width - blockW * 2);  // 14px
   const int16_t gridTop = static_cast<int16_t>(rightPane.y + 28);
   const int16_t wallLeft = static_cast<int16_t>(rightPane.x + blockW + arrowW);
@@ -773,12 +769,12 @@ void buildBoard(toybox::Screen& screen, const BoardModel& model, BoardLayout& la
   for (int r = 0; r < kPatternLines; ++r) {
     const int16_t ry = static_cast<int16_t>(gridTop + r * rowStep);
     const int cap = r + 1;
-    const bool legalTarget =
-        model.hasSelection && model.canAct && !model.viewingOpponent && canPlaceOnLine(shownBoard, model.selectedMotif, r);
+    const bool legalTarget = model.hasSelection && model.canAct && !model.viewingOpponent &&
+                             canPlaceOnLine(shownBoard, model.selectedMotif, r);
 
     // Hit rect covers the whole row of pattern lines so row 0 is effortless to tap.
-    layout.patternLine[r] = fui::makeRect(rightPane.x, static_cast<int16_t>(ry - 3), blockW,
-                                          static_cast<int16_t>(tileSize + 6));
+    layout.patternLine[r] =
+        fui::makeRect(rightPane.x, static_cast<int16_t>(ry - 3), blockW, static_cast<int16_t>(tileSize + 6));
 
     if (legalTarget) {
       drawDashedRect(screen, layout.patternLine[r], 2);
@@ -813,8 +809,7 @@ void buildBoard(toybox::Screen& screen, const BoardModel& model, BoardLayout& la
     const int16_t ay = static_cast<int16_t>(ry + tileSize / 2);
     const bool rowComplete = shownBoard.lineCount[r] == cap;
     if (rowComplete || legalTarget) {
-      target.triangle(fui::Point{ax, static_cast<int16_t>(ay - 6)},
-                      fui::Point{static_cast<int16_t>(ax + 8), ay},
+      target.triangle(fui::Point{ax, static_cast<int16_t>(ay - 6)}, fui::Point{static_cast<int16_t>(ax + 8), ay},
                       fui::Point{ax, static_cast<int16_t>(ay + 6)}, black);
     } else {
       target.line(fui::Point{ax, static_cast<int16_t>(ay - 4)}, fui::Point{static_cast<int16_t>(ax + 6), ay}, 1, black);
@@ -849,9 +844,9 @@ void buildBoard(toybox::Screen& screen, const BoardModel& model, BoardLayout& la
     target.stroke(floorBox, black, 1);
   }
 
-  target.text(toybox::inkCentred(fui::makeRect(static_cast<int16_t>(floorBox.x + 8),
-                                               static_cast<int16_t>(floorBox.y + 4), 220, 18),
-                                 toybox::kTileCut),
+  target.text(toybox::inkCentred(
+                  fui::makeRect(static_cast<int16_t>(floorBox.x + 8), static_cast<int16_t>(floorBox.y + 4), 220, 18),
+                  toybox::kTileCut),
               floorHighlight ? "FLOOR LINE  (TAP TO DROP)" : "FLOOR LINE",
               textStyle(toybox::kSmallFont, fui::TextAlign::Left));
 
@@ -949,25 +944,26 @@ void buildRoundSummary(toybox::Screen& screen, const RoundSummaryModel& model) {
     } else {
       target.stroke(cap, black, 1);
     }
-    target.text(toybox::inkCentred(fui::makeRect(static_cast<int16_t>(cap.x + 10), cap.y,
-                                                 static_cast<int16_t>(cap.width - 20), cap.height),
-                                   toybox::kUiCut),
-                label, textStyle(toybox::kUiFont, fui::TextAlign::Left, isWinner ? fui::Color::White : fui::Color::Black));
+    target.text(
+        toybox::inkCentred(
+            fui::makeRect(static_cast<int16_t>(cap.x + 10), cap.y, static_cast<int16_t>(cap.width - 20), cap.height),
+            toybox::kUiCut),
+        label, textStyle(toybox::kUiFont, fui::TextAlign::Left, isWinner ? fui::Color::White : fui::Color::Black));
 
     constexpr int kPtsChars = toybox::kIntChars + toybox::literalChars(" PTS") + 2;
     char ptsBuf[kPtsChars];
     std::snprintf(ptsBuf, sizeof(ptsBuf), "%u PTS", static_cast<unsigned>(b.score));
-    target.text(toybox::inkCentred(fui::makeRect(static_cast<int16_t>(cap.x + 10), cap.y,
-                                                 static_cast<int16_t>(cap.width - 20), cap.height),
-                                   toybox::kUiCut),
-                ptsBuf,
-                textStyle(toybox::kUiFont, fui::TextAlign::Right, isWinner ? fui::Color::White : fui::Color::Black));
+    target.text(
+        toybox::inkCentred(
+            fui::makeRect(static_cast<int16_t>(cap.x + 10), cap.y, static_cast<int16_t>(cap.width - 20), cap.height),
+            toybox::kUiCut),
+        ptsBuf, textStyle(toybox::kUiFont, fui::TextAlign::Right, isWinner ? fui::Color::White : fui::Color::Black));
 
     // Left half of card: Mini 5x5 Wall with newly tiled rows bracketed.
     const int16_t wallSize = 186;
-    const fui::Rect wallRect =
-        fui::makeRect(static_cast<int16_t>(card.x + 14),
-                      static_cast<int16_t>(cap.bottom() + (card.height - cap.height - wallSize) / 2), wallSize, wallSize);
+    const fui::Rect wallRect = fui::makeRect(
+        static_cast<int16_t>(card.x + 14),
+        static_cast<int16_t>(cap.bottom() + (card.height - cap.height - wallSize) / 2), wallSize, wallSize);
     drawMiniWall(screen, wallRect, b.wallMask, b.lastRoundPlacedMask);
 
     // Right half of card: Breakdown lines.
@@ -1025,8 +1021,8 @@ void buildRoundSummary(toybox::Screen& screen, const RoundSummaryModel& model) {
     fui::ButtonProps againBtn;
     againBtn.label = "PLAY AGAIN";
     againBtn.action = ActionPlayAgain;
-    screen.button(againBtn,
-                  fui::makeRect(static_cast<int16_t>(actionBand.x + half + gap), actionBand.y, half, actionBand.height));
+    screen.button(againBtn, fui::makeRect(static_cast<int16_t>(actionBand.x + half + gap), actionBand.y, half,
+                                          actionBand.height));
   } else {
     fui::ButtonProps nextBtn;
     if (model.waitingForOpponentDeal) {
@@ -1065,7 +1061,8 @@ void buildHowTo(toybox::Screen& screen, const HowToModel& model) {
   fui::ButtonProps nextBtn;
   nextBtn.label = page + 1 < kHowToPages ? "NEXT" : "DONE";
   nextBtn.action = ActionHowToNext;
-  screen.button(nextBtn, fui::makeRect(static_cast<int16_t>(navBar.right() - navBtnW), navBar.y, navBtnW, navBar.height));
+  screen.button(nextBtn,
+                fui::makeRect(static_cast<int16_t>(navBar.right() - navBtnW), navBar.y, navBtnW, navBar.height));
 
   // Page indicator squares centered between Prev and Next.
   const int16_t dotSize = 10;
@@ -1084,12 +1081,14 @@ void buildHowTo(toybox::Screen& screen, const HowToModel& model) {
   }
 
   auto heading = [&](const int16_t y, const char* text) {
-    target.text(toybox::inkCentred(fui::makeRect(body.x, static_cast<int16_t>(body.y + y), body.width, 30), toybox::kUiCut),
-                text, textStyle(toybox::kUiFont, fui::TextAlign::Center));
+    target.text(
+        toybox::inkCentred(fui::makeRect(body.x, static_cast<int16_t>(body.y + y), body.width, 30), toybox::kUiCut),
+        text, textStyle(toybox::kUiFont, fui::TextAlign::Center));
   };
   auto line = [&](const int16_t y, const char* text) {
-    target.text(toybox::inkCentred(fui::makeRect(body.x, static_cast<int16_t>(body.y + y), body.width, 22), toybox::kTileCut),
-                text, textStyle(toybox::kSmallFont, fui::TextAlign::Center));
+    target.text(
+        toybox::inkCentred(fui::makeRect(body.x, static_cast<int16_t>(body.y + y), body.width, 22), toybox::kTileCut),
+        text, textStyle(toybox::kSmallFont, fui::TextAlign::Center));
   };
 
   switch (page) {
@@ -1102,10 +1101,11 @@ void buildHowTo(toybox::Screen& screen, const HowToModel& model) {
       const int16_t ty = static_cast<int16_t>(body.y + 58);
       for (int m = 0; m < kMotifCount; ++m) {
         drawMotifTile(screen, fui::makeRect(tx, ty, tile, tile), static_cast<uint8_t>(m), false);
-        target.text(toybox::inkCentred(fui::makeRect(static_cast<int16_t>(tx - 16), static_cast<int16_t>(ty + tile + 10),
-                                                     static_cast<int16_t>(tile + 32), 20),
-                                       toybox::kTileCut),
-                    motifName(static_cast<uint8_t>(m)), textStyle(toybox::kSmallFont, fui::TextAlign::Center));
+        target.text(
+            toybox::inkCentred(fui::makeRect(static_cast<int16_t>(tx - 16), static_cast<int16_t>(ty + tile + 10),
+                                             static_cast<int16_t>(tile + 32), 20),
+                               toybox::kTileCut),
+            motifName(static_cast<uint8_t>(m)), textStyle(toybox::kSmallFont, fui::TextAlign::Center));
         tx = static_cast<int16_t>(tx + tile + gap);
       }
       line(184, "100 TILES IN THE BAG (20 OF EACH MOTIF).");
@@ -1120,20 +1120,29 @@ void buildHowTo(toybox::Screen& screen, const HowToModel& model) {
       const int16_t dy = static_cast<int16_t>(body.y + 52);
       const fui::Rect dish = fui::makeRect(static_cast<int16_t>(body.x + 140), dy, 96, 96);
       target.stroke(dish, black, 2);
-      drawMotifTile(screen, fui::makeRect(static_cast<int16_t>(dish.x + 8), static_cast<int16_t>(dish.y + 8), 38, 38), 0, true);
-      drawMotifTile(screen, fui::makeRect(static_cast<int16_t>(dish.x + 50), static_cast<int16_t>(dish.y + 8), 38, 38), 0, true);
-      drawMotifTile(screen, fui::makeRect(static_cast<int16_t>(dish.x + 8), static_cast<int16_t>(dish.y + 50), 38, 38), 1, false);
-      drawMotifTile(screen, fui::makeRect(static_cast<int16_t>(dish.x + 50), static_cast<int16_t>(dish.y + 50), 38, 38), 3, false);
+      drawMotifTile(screen, fui::makeRect(static_cast<int16_t>(dish.x + 8), static_cast<int16_t>(dish.y + 8), 38, 38),
+                    0, true);
+      drawMotifTile(screen, fui::makeRect(static_cast<int16_t>(dish.x + 50), static_cast<int16_t>(dish.y + 8), 38, 38),
+                    0, true);
+      drawMotifTile(screen, fui::makeRect(static_cast<int16_t>(dish.x + 8), static_cast<int16_t>(dish.y + 50), 38, 38),
+                    1, false);
+      drawMotifTile(screen, fui::makeRect(static_cast<int16_t>(dish.x + 50), static_cast<int16_t>(dish.y + 50), 38, 38),
+                    3, false);
 
-      target.text(toybox::inkCentred(fui::makeRect(static_cast<int16_t>(dish.right() + 18), static_cast<int16_t>(dy + 34), 64, 28),
-                                     toybox::kUiCut),
+      target.text(toybox::inkCentred(
+                      fui::makeRect(static_cast<int16_t>(dish.right() + 18), static_cast<int16_t>(dy + 34), 64, 28),
+                      toybox::kUiCut),
                   "->", textStyle(toybox::kUiFont, fui::TextAlign::Center));
 
       const fui::Rect cbox = fui::makeRect(static_cast<int16_t>(dish.right() + 100), dy, 260, 96);
       target.stroke(cbox, black, 2);
-      drawFirstPlayerToken(screen, fui::makeRect(static_cast<int16_t>(cbox.x + 22), static_cast<int16_t>(cbox.y + 26), 44, 44));
-      drawMotifTile(screen, fui::makeRect(static_cast<int16_t>(cbox.x + 96), static_cast<int16_t>(cbox.y + 26), 44, 44), 1, false);
-      drawMotifTile(screen, fui::makeRect(static_cast<int16_t>(cbox.x + 170), static_cast<int16_t>(cbox.y + 26), 44, 44), 3, false);
+      drawFirstPlayerToken(screen,
+                           fui::makeRect(static_cast<int16_t>(cbox.x + 22), static_cast<int16_t>(cbox.y + 26), 44, 44));
+      drawMotifTile(screen, fui::makeRect(static_cast<int16_t>(cbox.x + 96), static_cast<int16_t>(cbox.y + 26), 44, 44),
+                    1, false);
+      drawMotifTile(screen,
+                    fui::makeRect(static_cast<int16_t>(cbox.x + 170), static_cast<int16_t>(cbox.y + 26), 44, 44), 3,
+                    false);
 
       line(172, "PICK ALL TILES OF ONE MOTIF FROM ANY FACTORY OR THE CENTER.");
       line(202, "UNPICKED TILES FROM A FACTORY SLIDE INTO THE CENTER POOL.");
@@ -1166,7 +1175,8 @@ void buildHowTo(toybox::Screen& screen, const HowToModel& model) {
         target.stroke(fslot, black, 1);
         char p[toybox::kUIntChars + 2];
         std::snprintf(p, sizeof(p), "-%u", static_cast<unsigned>(kFloorPenalties[i]));
-        target.text(toybox::inkCentred(fslot, toybox::kTileCut), p, textStyle(toybox::kSmallFont, fui::TextAlign::Center));
+        target.text(toybox::inkCentred(fslot, toybox::kTileCut), p,
+                    textStyle(toybox::kSmallFont, fui::TextAlign::Center));
       }
 
       line(174, "PLACE ALL PICKED TILES ON ONE PATTERN LINE (LENGTH 1 TO 5).");
@@ -1180,7 +1190,8 @@ void buildHowTo(toybox::Screen& screen, const HowToModel& model) {
       heading(4, "WALL TILING & ADJACENCY SCORING");
       // Mini wall diagram showing a cross placement scoring 3 + 2 = 5.
       uint8_t sampleWall[kWallSize] = {0b00100, 0b01110, 0b00000, 0b00000, 0b00000};
-      drawMiniWall(screen, fui::makeRect(static_cast<int16_t>(body.x + 80), static_cast<int16_t>(body.y + 52), 160, 160),
+      drawMiniWall(screen,
+                   fui::makeRect(static_cast<int16_t>(body.x + 80), static_cast<int16_t>(body.y + 52), 160, 160),
                    sampleWall, 0b00010);
 
       const int16_t rx = static_cast<int16_t>(body.x + 280);
@@ -1210,12 +1221,15 @@ void buildHowTo(toybox::Screen& screen, const HowToModel& model) {
       auto bonusCard = [&](const int idx, const char* pts, const char* what, const char* sub) {
         const fui::Rect r = fui::makeRect(static_cast<int16_t>(startX + idx * (boxW + gap)), boxY, boxW, boxH);
         target.stroke(r, black, 2);
-        target.text(toybox::inkCentred(fui::makeRect(r.x, static_cast<int16_t>(r.y + 10), r.width, 40), toybox::kDisplayCut),
-                    pts, textStyle(toybox::kDisplayFont, fui::TextAlign::Center));
-        target.text(toybox::inkCentred(fui::makeRect(r.x, static_cast<int16_t>(r.y + 58), r.width, 22), toybox::kTileCut),
-                    what, textStyle(toybox::kSmallFont, fui::TextAlign::Center));
-        target.text(toybox::inkCentred(fui::makeRect(r.x, static_cast<int16_t>(r.y + 80), r.width, 20), toybox::kTileCut),
-                    sub, textStyle(toybox::kSmallFont, fui::TextAlign::Center));
+        target.text(
+            toybox::inkCentred(fui::makeRect(r.x, static_cast<int16_t>(r.y + 10), r.width, 40), toybox::kDisplayCut),
+            pts, textStyle(toybox::kDisplayFont, fui::TextAlign::Center));
+        target.text(
+            toybox::inkCentred(fui::makeRect(r.x, static_cast<int16_t>(r.y + 58), r.width, 22), toybox::kTileCut), what,
+            textStyle(toybox::kSmallFont, fui::TextAlign::Center));
+        target.text(
+            toybox::inkCentred(fui::makeRect(r.x, static_cast<int16_t>(r.y + 80), r.width, 20), toybox::kTileCut), sub,
+            textStyle(toybox::kSmallFont, fui::TextAlign::Center));
       };
       bonusCard(0, "+2", "COMPLETE ROW", "ALL 5 ACROSS");
       bonusCard(1, "+7", "COMPLETE COLUMN", "ALL 5 DOWN");

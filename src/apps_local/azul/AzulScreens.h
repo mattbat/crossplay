@@ -19,14 +19,14 @@ inline constexpr int16_t kHeaderBand = 56;
 // Semantic actions routed through toybox::Interactions (kept well below 200,
 // which belongs to LinkScreens).
 enum : fui::ActionId {
-  ActionMenuRow = 1,       // value is MenuRow
-  ActionToggleView = 2,    // toggle viewing own board vs opponent board
-  ActionOpenHowTo = 3,     // open HOW TO PLAY from header chip
-  ActionNextRound = 4,     // deal next round from RoundOver summary
-  ActionPlayAgain = 5,     // start fresh game / propose rematch
-  ActionBackToMenu = 6,    // return to menu / leave link
-  ActionHowToPrev = 7,     // previous rules page
-  ActionHowToNext = 8,     // next rules page
+  ActionMenuRow = 1,     // value is MenuRow
+  ActionToggleView = 2,  // toggle viewing own board vs opponent board
+  ActionOpenHowTo = 3,   // open HOW TO PLAY from header chip
+  ActionNextRound = 4,   // deal next round from RoundOver summary
+  ActionPlayAgain = 5,   // start fresh game / propose rematch
+  ActionBackToMenu = 6,  // return to menu / leave link
+  ActionHowToPrev = 7,   // previous rules page
+  ActionHowToNext = 8,   // next rules page
 };
 
 enum class MenuRow : int {
