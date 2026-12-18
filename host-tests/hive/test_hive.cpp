@@ -152,7 +152,7 @@ void testOneHiveArticulationPoints() {
   hive::Game g;
   hive::reset(g);
   putPiece(g, hive::kWhiteQueen, -1, 0);
-  putPiece(g, 8, 0, 0);   // White Ant (bridge)
+  putPiece(g, 8, 0, 0);  // White Ant (bridge)
   putPiece(g, hive::kBlackQueen, 1, 0);
 
   CHECK(!hive::breaksHive(g, hive::kWhiteQueen));
@@ -209,7 +209,7 @@ void testGateRuleGroundAndElevated() {
   putPiece(g, 9, 0, -1);
   putPiece(g, hive::kBlackQueen, -1, 0);
   putPiece(g, 19, -1, 1);
-  putPiece(g, 20, 0, 1);                 // flank 2 of (0,0)->(1,0)
+  putPiece(g, 20, 0, 1);  // flank 2 of (0,0)->(1,0)
 
   // White Queen at (0,0) CANNOT squeeze out to (1,0) because both flanks (1,-1) and (0,1) are occupied!
   hive::HexCoord dests[hive::kMaxDestinations];
@@ -218,7 +218,7 @@ void testGateRuleGroundAndElevated() {
   // Replace White Queen inside pocket with White Ant? Put White Queen outside and Ant inside:
   hive::Game gAnt;
   hive::reset(gAnt);
-  putPiece(gAnt, 8, 0, 0);                // White Ant inside pocket
+  putPiece(gAnt, 8, 0, 0);  // White Ant inside pocket
   putPiece(gAnt, hive::kWhiteQueen, 1, -1);
   putPiece(gAnt, 9, 0, -1);
   putPiece(gAnt, hive::kBlackQueen, -1, 0);
@@ -229,7 +229,7 @@ void testGateRuleGroundAndElevated() {
   // Grasshopper inside pocket CAN jump out over occupied hexes!
   hive::Game gHop;
   hive::reset(gHop);
-  putPiece(gHop, 3, 0, 0);                // White Grasshopper inside pocket
+  putPiece(gHop, 3, 0, 0);  // White Grasshopper inside pocket
   putPiece(gHop, hive::kWhiteQueen, 1, -1);
   putPiece(gHop, 9, 0, -1);
   putPiece(gHop, hive::kBlackQueen, -1, 0);
@@ -273,22 +273,22 @@ void testGateRuleGroundAndElevated() {
   putPiece(gElev, 12, 0, 1);                 // flank 2 height 2 (Black Beetle 1)
 
   bn = hive::generatePieceMoves(gElev, 1, dests);
-  CHECK(!containsHex(dests, bn, 1, 0));      // blocked by height-2 flanks!
-  CHECK(containsHex(dests, bn, 1, -1));      // CAN climb onto height-2 flank itself
-  CHECK(containsHex(dests, bn, 0, 1));       // CAN climb onto other height-2 flank
-  CHECK(containsHex(dests, bn, 0, -1));      // CAN drop down open side (flanks: 2 and 0)
+  CHECK(!containsHex(dests, bn, 1, 0));  // blocked by height-2 flanks!
+  CHECK(containsHex(dests, bn, 1, -1));  // CAN climb onto height-2 flank itself
+  CHECK(containsHex(dests, bn, 0, 1));   // CAN climb onto other height-2 flank
+  CHECK(containsHex(dests, bn, 0, -1));  // CAN drop down open side (flanks: 2 and 0)
 
   // Also test climbing from level 0 onto height-1 piece between two height-2 flanks: BLOCKED!
   hive::Game gElevClimb;
   hive::reset(gElevClimb);
-  putPiece(gElevClimb, 1, 0, 0);                 // White Beetle at level 0
-  putPiece(gElevClimb, hive::kWhiteQueen, 1, 0); // target height 1
+  putPiece(gElevClimb, 1, 0, 0);                  // White Beetle at level 0
+  putPiece(gElevClimb, hive::kWhiteQueen, 1, 0);  // target height 1
   putPiece(gElevClimb, 8, 1, -1);
-  putPiece(gElevClimb, 2, 1, -1);                // flank 1 height 2
+  putPiece(gElevClimb, 2, 1, -1);  // flank 1 height 2
   putPiece(gElevClimb, hive::kBlackQueen, 0, 1);
-  putPiece(gElevClimb, 12, 0, 1);                // flank 2 height 2
+  putPiece(gElevClimb, 12, 0, 1);  // flank 2 height 2
   bn = hive::generatePieceMoves(gElevClimb, 1, dests);
-  CHECK(!containsHex(dests, bn, 1, 0));          // max(0,1)=1 < min(2,2)=2 -> BLOCKED!
+  CHECK(!containsHex(dests, bn, 1, 0));  // max(0,1)=1 < min(2,2)=2 -> BLOCKED!
 
   // Now add a 3rd piece to (1,0) making target height 2? Wait: only 4 beetles total,
   // put Black Beetle 2 on (1,0) so target height = 2: max(0,2) = 2, flanks = 2 -> NOT > 2 -> ALLOWED!
@@ -312,10 +312,10 @@ void testGroundSlideContinuityNoGapJumping() {
   hive::Game g;
   hive::reset(g);
   putPiece(g, hive::kWhiteQueen, 0, 0);
-  putPiece(g, 8, 1, -1);                 // White Ant at A=(1,-1)
+  putPiece(g, 8, 1, -1);  // White Ant at A=(1,-1)
   putPiece(g, 9, 0, 1);
   putPiece(g, hive::kBlackQueen, 1, 1);
-  putPiece(g, 19, 2, 0);                 // touches B=(2,-1)
+  putPiece(g, 19, 2, 0);  // touches B=(2,-1)
   // Note: (1,0) is empty and (2,-2) is empty!
   // Can White Queen at (0,0) step? Wait, let's check White Queen at (1,-1) stepping to (2,-1)!
   hive::Game gQ;
@@ -428,7 +428,7 @@ void testStackingColorCoveredQueenAndWinDraw() {
   putPiece(sim, 8, 0, -1);
   putPiece(sim, 9, -1, 0);
   putPiece(sim, 10, -1, 1);
-  putPiece(sim, 3, 0, 1);   // shared neighbor 2
+  putPiece(sim, 3, 0, 1);  // shared neighbor 2
   putPiece(sim, 19, 2, -1);
   putPiece(sim, 20, 2, 0);
   putPiece(sim, 21, 1, 1);
@@ -477,8 +477,8 @@ void testForcedPassAndThreefoldRepetition() {
   hive::reset(rep);
   putPiece(rep, hive::kWhiteQueen, 0, 0);
   putPiece(rep, hive::kBlackQueen, 1, 0);
-  putPiece(rep, 8, -1, 0);   // White Ant
-  putPiece(rep, 19, 2, 0);   // Black Ant
+  putPiece(rep, 8, -1, 0);  // White Ant
+  putPiece(rep, 19, 2, 0);  // Black Ant
   rep.toMove = hive::kWhite;
   rep.whiteTurns = 2;
   rep.blackTurns = 2;
@@ -611,12 +611,10 @@ void testAiSelfPlaySoak() {
           move = all[nextRng() % static_cast<uint32_t>(n)];
         }
       } else if (gameIdx < 190) {
-        hiveai::Settings s = (g.toMove == hive::kWhite) ? hiveai::Settings{1, 200, 35}
-                                                        : hiveai::Settings{2, 500, 10};
+        hiveai::Settings s = (g.toMove == hive::kWhite) ? hiveai::Settings{1, 200, 35} : hiveai::Settings{2, 500, 10};
         move = hiveai::chooseMove(g, s, nextRng(), ws.get(), nullptr);
       } else {
-        hiveai::Settings s = (g.toMove == hive::kWhite) ? hiveai::Settings{2, 800, 5}
-                                                        : hiveai::Settings{3, 1800, 0};
+        hiveai::Settings s = (g.toMove == hive::kWhite) ? hiveai::Settings{2, 800, 5} : hiveai::Settings{3, 1800, 0};
         move = hiveai::chooseMove(g, s, nextRng(), ws.get(), nullptr);
       }
 
@@ -651,17 +649,20 @@ void testAiSelfPlaySoak() {
       }
     }
 
-    if (g.winner == hive::kWhite) ++winsW;
-    else if (g.winner == hive::kBlack) ++winsB;
-    else if (g.winner == hive::kDraw) ++draws;
+    if (g.winner == hive::kWhite)
+      ++winsW;
+    else if (g.winner == hive::kBlack)
+      ++winsB;
+    else if (g.winner == hive::kDraw)
+      ++draws;
   }
 
   CHECK(illegalCount == 0);
   CHECK(disconnectedCount == 0);
   CHECK(queenRuleViolations == 0);
   CHECK(totalPlies > 3000);
-  std::printf("  soak: 200 games, %d plies, W=%d B=%d D=%d (cap=%d)\n",
-              totalPlies, winsW, winsB, draws, 200 - winsW - winsB - draws);
+  std::printf("  soak: 200 games, %d plies, W=%d B=%d D=%d (cap=%d)\n", totalPlies, winsW, winsB, draws,
+              200 - winsW - winsB - draws);
 }
 
 void testSaveRoundTrip() {

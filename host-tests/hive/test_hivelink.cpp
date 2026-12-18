@@ -89,8 +89,7 @@ struct Device {
     const hive::PiecePos& oppQ = game.pieces[hive::queenId(hive::other(game.toMove))];
     if (oppQ.level >= 0) {
       for (int i = 0; i < n; ++i) {
-        if (all[i].isPlace != hive::kMovePass &&
-            hive::hexDist(all[i].toQ, all[i].toR, oppQ.q, oppQ.r) == 1) {
+        if (all[i].isPlace != hive::kMovePass && hive::hexDist(all[i].toQ, all[i].toR, oppQ.q, oppQ.r) == 1) {
           chosen = i;
           break;
         }

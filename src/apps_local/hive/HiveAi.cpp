@@ -47,8 +47,7 @@ int moveJitter(const hive::Move& m, const uint32_t seed, const int jitter) {
   return static_cast<int>(h % static_cast<uint32_t>(span)) - jitter;
 }
 
-int16_t scoreMoveForOrdering(const hive::Game& g, const hive::Move& m, const hive::Move& pvMove,
-                             const bool hasPv) {
+int16_t scoreMoveForOrdering(const hive::Game& g, const hive::Move& m, const hive::Move& pvMove, const bool hasPv) {
   if (hasPv && m == pvMove) return 20000;
   if (m.isPlace == hive::kMovePass) return -1000;
 

@@ -84,21 +84,21 @@ struct PiecePos {
 static_assert(sizeof(PiecePos) == 3, "PiecePos must stay 3 bytes with no padding");
 
 struct Game {
-  PiecePos pieces[kPieceCount];         // 66 bytes (0..65)
-  uint8_t toMove;                       // 0 = White, 1 = Black (66)
-  uint8_t winner;                       // kWhite, kBlack, kDraw, or kOngoing (67)
-  uint8_t whiteTurns;                   // turns taken by White (68)
-  uint8_t blackTurns;                   // turns taken by Black (69)
-  uint16_t ply;                         // total plies played (70..71)
-  int8_t lastFromQ;                     // origin q of last board move (72)
-  int8_t lastFromR;                     // origin r of last board move (73)
-  int8_t lastToQ;                       // destination q of last move (74)
-  int8_t lastToR;                       // destination r of last move (75)
-  uint8_t lastPiece;                    // piece id 0..21, or kNoPiece (76)
-  uint8_t lastWasPlace;                 // kMoveSlide / kMovePlace / kMovePass (77)
-  uint8_t historyCount;                 // valid hashes in history[] (78)
-  uint8_t historyHead;                  // ring write index in history[] (79)
-  uint32_t history[kRepetitionHistory]; // 96 bytes (80..175)
+  PiecePos pieces[kPieceCount];          // 66 bytes (0..65)
+  uint8_t toMove;                        // 0 = White, 1 = Black (66)
+  uint8_t winner;                        // kWhite, kBlack, kDraw, or kOngoing (67)
+  uint8_t whiteTurns;                    // turns taken by White (68)
+  uint8_t blackTurns;                    // turns taken by Black (69)
+  uint16_t ply;                          // total plies played (70..71)
+  int8_t lastFromQ;                      // origin q of last board move (72)
+  int8_t lastFromR;                      // origin r of last board move (73)
+  int8_t lastToQ;                        // destination q of last move (74)
+  int8_t lastToR;                        // destination r of last move (75)
+  uint8_t lastPiece;                     // piece id 0..21, or kNoPiece (76)
+  uint8_t lastWasPlace;                  // kMoveSlide / kMovePlace / kMovePass (77)
+  uint8_t historyCount;                  // valid hashes in history[] (78)
+  uint8_t historyHead;                   // ring write index in history[] (79)
+  uint32_t history[kRepetitionHistory];  // 96 bytes (80..175)
 };
 
 static_assert(sizeof(Game) == 176, "Game wire layout size changed");

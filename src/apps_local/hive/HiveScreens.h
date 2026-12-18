@@ -80,8 +80,8 @@ struct BoardModel {
   bool yourTurn = true;
   bool thinking = false;
   bool forcedPass = false;
-  const char* opponentName = nullptr;  // full name for linkui::withOpponentFace
-  const char* shortOpponent = nullptr; // short name for status text
+  const char* opponentName = nullptr;   // full name for linkui::withOpponentFace
+  const char* shortOpponent = nullptr;  // short name for status text
 
   // Pan offset in hex steps (horizontal cols, vertical rows).
   int panCol = 0;

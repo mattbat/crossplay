@@ -61,10 +61,8 @@ bool areAdjacent(const HexCoord a, const HexCoord b) {
 bool groundCanSlide(const OccupiedMap& map, const HexCoord from, const int dir) {
   const int d1 = (dir + 1) % 6;
   const int d2 = (dir + 5) % 6;
-  const bool occ1 = map.heightAt(static_cast<int8_t>(from.q + kDirQ[d1]),
-                                 static_cast<int8_t>(from.r + kDirR[d1])) > 0;
-  const bool occ2 = map.heightAt(static_cast<int8_t>(from.q + kDirQ[d2]),
-                                 static_cast<int8_t>(from.r + kDirR[d2])) > 0;
+  const bool occ1 = map.heightAt(static_cast<int8_t>(from.q + kDirQ[d1]), static_cast<int8_t>(from.r + kDirR[d1])) > 0;
+  const bool occ2 = map.heightAt(static_cast<int8_t>(from.q + kDirQ[d2]), static_cast<int8_t>(from.r + kDirR[d2])) > 0;
   // Exactly one shared neighbor occupied: maintains contact with the hive (not 0)
   // and does not squeeze through a gate (not 2).
   return occ1 != occ2;
@@ -104,10 +102,10 @@ void generatePieceMovesWithMap(const Game& g, const uint8_t pieceId, const Occup
         const uint8_t destH = liftedMap.heightAt(dest.q, dest.r);
         const int d1 = (d + 1) % 6;
         const int d2 = (d + 5) % 6;
-        const uint8_t hF1 = liftedMap.heightAt(static_cast<int8_t>(origin.q + kDirQ[d1]),
-                                               static_cast<int8_t>(origin.r + kDirR[d1]));
-        const uint8_t hF2 = liftedMap.heightAt(static_cast<int8_t>(origin.q + kDirQ[d2]),
-                                               static_cast<int8_t>(origin.r + kDirR[d2]));
+        const uint8_t hF1 =
+            liftedMap.heightAt(static_cast<int8_t>(origin.q + kDirQ[d1]), static_cast<int8_t>(origin.r + kDirR[d1]));
+        const uint8_t hF2 =
+            liftedMap.heightAt(static_cast<int8_t>(origin.q + kDirQ[d2]), static_cast<int8_t>(origin.r + kDirR[d2]));
         if (originH == 0 && destH == 0) {
           if ((hF1 > 0) != (hF2 > 0)) {
             addUnique(out, outCount, kMaxDestinations, dest);
@@ -147,8 +145,7 @@ void generatePieceMovesWithMap(const Game& g, const uint8_t pieceId, const Occup
 
           for (int d3 = 0; d3 < 6; ++d3) {
             const HexCoord h3{static_cast<int8_t>(h2.q + kDirQ[d3]), static_cast<int8_t>(h2.r + kDirR[d3])};
-            if (h3 == origin || h3 == h1 || liftedMap.heightAt(h3.q, h3.r) != 0 ||
-                !groundCanSlide(liftedMap, h2, d3)) {
+            if (h3 == origin || h3 == h1 || liftedMap.heightAt(h3.q, h3.r) != 0 || !groundCanSlide(liftedMap, h2, d3)) {
               continue;
             }
             addUnique(out, outCount, kMaxDestinations, h3);
@@ -246,9 +243,7 @@ bool queenPlaced(const Game& g, const uint8_t color) { return g.pieces[queenId(c
 
 uint8_t turnsTaken(const Game& g, const uint8_t color) { return color == kWhite ? g.whiteTurns : g.blackTurns; }
 
-bool mustPlaceQueen(const Game& g, const uint8_t color) {
-  return !queenPlaced(g, color) && turnsTaken(g, color) >= 3;
-}
+bool mustPlaceQueen(const Game& g, const uint8_t color) { return !queenPlaced(g, color) && turnsTaken(g, color) >= 3; }
 
 int reserveCount(const Game& g, const uint8_t color, const Bug bug) {
   const uint8_t start = color == kWhite ? 0 : kPiecesPerPlayer;
@@ -732,10 +727,10 @@ uint32_t positionHash(const Game& g) {
     int j = i - 1;
     while (j >= 0) {
       const Entry& e = entries[j];
-      const bool greater = (e.rq > key.rq) ||
-                           (e.rq == key.rq && (e.rr > key.rr ||
-                                               (e.rr == key.rr && (e.level > key.level ||
-                                                                   (e.level == key.level && e.tag > key.tag)))));
+      const bool greater =
+          (e.rq > key.rq) ||
+          (e.rq == key.rq &&
+           (e.rr > key.rr || (e.rr == key.rr && (e.level > key.level || (e.level == key.level && e.tag > key.tag)))));
       if (!greater) break;
       entries[j + 1] = entries[j];
       --j;

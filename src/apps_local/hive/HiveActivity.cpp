@@ -281,8 +281,7 @@ void HiveActivity::handleHexTapped(const int8_t q, const int8_t r, const bool co
         return;
       }
       if (selectedReserveBug >= 0) {
-        const uint8_t pid =
-            hive::firstReservePiece(game, game.toMove, static_cast<hive::Bug>(selectedReserveBug));
+        const uint8_t pid = hive::firstReservePiece(game, game.toMove, static_cast<hive::Bug>(selectedReserveBug));
         if (pid != hive::kNoPiece) {
           commitMove(hive::Move::place(pid, q, r));
           return;
@@ -295,7 +294,8 @@ void HiveActivity::handleHexTapped(const int8_t q, const int8_t r, const bool co
   }
 
   // 2. Otherwise inspect stack or select a friendly board bug.
-  const bool hadAnyVisual = (selectedReserveBug >= 0 || selectedBoardPiece != hive::kNoPiece || hasAimed || hasInspected);
+  const bool hadAnyVisual =
+      (selectedReserveBug >= 0 || selectedBoardPiece != hive::kNoPiece || hasAimed || hasInspected);
   hasAimed = false;
 
   const int height = hive::stackHeight(game, q, r);
@@ -489,8 +489,8 @@ void HiveActivity::gameLoop() {
   if (screen == hive::Screen::Board) {
     const fui::DeviceContext device = toybox::makeTarget(renderer).deviceContext();
     const fui::Rect vp = hiveui::boardViewportRect(device);
-    const hiveui::HexLayout layout = hiveui::computeHexLayout(vp, game.pieces, panCol, panRow, true,
-                                                              hiveui::kBoardMinHexA, hiveui::kBoardMaxHexA);
+    const hiveui::HexLayout layout =
+        hiveui::computeHexLayout(vp, game.pieces, panCol, panRow, true, hiveui::kBoardMinHexA, hiveui::kBoardMaxHexA);
     int8_t q = 0;
     int8_t r = 0;
     if (hiveui::pixelToHex(layout, tapX, tapY, q, r)) {

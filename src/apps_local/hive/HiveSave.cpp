@@ -130,8 +130,8 @@ bool unpack(const char* text, Save& save) {
   parsed.wins = wins;
   parsed.losses = losses;
   parsed.draws = draws;
-  parsed.opponent = (opponent == static_cast<int>(hive::Opponent::Human)) ? hive::Opponent::Human
-                                                                           : hive::Opponent::Computer;
+  parsed.opponent =
+      (opponent == static_cast<int>(hive::Opponent::Human)) ? hive::Opponent::Human : hive::Opponent::Computer;
   if (level >= 0 && level < static_cast<int>(hive::Level::Count_)) {
     parsed.level = static_cast<hive::Level>(level);
   } else {
@@ -183,13 +183,13 @@ bool unpack(const char* text, Save& save) {
     }
     int toMove = 0, winner = 0, wTurns = 0, bTurns = 0, ply = 0;
     int lfQ = 0, lfR = 0, ltQ = 0, ltR = 0, lPiece = 0, lPlace = 0, hCount = 0, hHead = 0;
-    if (ok && readInt(p, toMove) && readInt(p, winner) && readInt(p, wTurns) && readInt(p, bTurns) &&
-        readInt(p, ply) && readInt(p, lfQ) && readInt(p, lfR) && readInt(p, ltQ) && readInt(p, ltR) &&
-        readInt(p, lPiece) && readInt(p, lPlace) && readInt(p, hCount) && readInt(p, hHead)) {
+    if (ok && readInt(p, toMove) && readInt(p, winner) && readInt(p, wTurns) && readInt(p, bTurns) && readInt(p, ply) &&
+        readInt(p, lfQ) && readInt(p, lfR) && readInt(p, ltQ) && readInt(p, ltR) && readInt(p, lPiece) &&
+        readInt(p, lPlace) && readInt(p, hCount) && readInt(p, hHead)) {
       if ((toMove != hive::kWhite && toMove != hive::kBlack) ||
           (winner != hive::kOngoing && winner != hive::kWhite && winner != hive::kBlack && winner != hive::kDraw) ||
-          wTurns < 0 || wTurns > 255 || bTurns < 0 || bTurns > 255 || ply < 0 || ply > 65535 ||
-          hCount < 0 || hCount > hive::kRepetitionHistory || hHead < 0 || hHead >= hive::kRepetitionHistory) {
+          wTurns < 0 || wTurns > 255 || bTurns < 0 || bTurns > 255 || ply < 0 || ply > 65535 || hCount < 0 ||
+          hCount > hive::kRepetitionHistory || hHead < 0 || hHead >= hive::kRepetitionHistory) {
         ok = false;
       } else {
         g.toMove = static_cast<uint8_t>(toMove);

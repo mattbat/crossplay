@@ -55,8 +55,8 @@ void dashedHex(toybox::Screen& screen, const fui::Point v[kVerts], const uint8_t
 
 bool hexInsideViewport(const fui::Rect& vp, const int16_t cx, const int16_t cy, const int16_t a, const int16_t h) {
   const int16_t pad = 2;
-  return (cx - 2 * a) >= (vp.x + pad) && (cx + 2 * a) <= (vp.right() - pad) &&
-         (cy - h) >= (vp.y + pad) && (cy + h) <= (vp.bottom() - pad);
+  return (cx - 2 * a) >= (vp.x + pad) && (cx + 2 * a) <= (vp.right() - pad) && (cy - h) >= (vp.y + pad) &&
+         (cy + h) <= (vp.bottom() - pad);
 }
 
 // Draws one Hive tile at (cx, cy):
@@ -105,9 +105,8 @@ void drawPieceHex(toybox::Screen& screen, const int16_t cx, const int16_t cy, co
   // Draw the bug silhouette icon centered inside the hex.
   const fui::Paint iconInk = color == hive::kBlack ? white : black;
   const int16_t iconSize = a >= 15 ? 24 : (a >= 12 ? 20 : 18);
-  const fui::Rect iconBox =
-      fui::makeRect(static_cast<int16_t>(cx - iconSize / 2), static_cast<int16_t>(cy - iconSize / 2), iconSize,
-                    iconSize);
+  const fui::Rect iconBox = fui::makeRect(static_cast<int16_t>(cx - iconSize / 2),
+                                          static_cast<int16_t>(cy - iconSize / 2), iconSize, iconSize);
   screen.target().bitmap(iconBox, fui::bitmapFromIcon(hiveicons::bugIcon(bug)), fui::BitmapMode::Contain, iconInk);
 }
 
@@ -518,8 +517,8 @@ void buildBoard(toybox::Screen& screen, const BoardModel& model) {
   std::snprintf(qBuf, sizeof(qBuf), "W:%d/6 B:%d/6", hive::queenNeighbors(model.game, hive::kWhite),
                 hive::queenNeighbors(model.game, hive::kBlack));
   const int16_t qWidth = 104;
-  const fui::Rect qBox = fui::makeRect(static_cast<int16_t>(statusBand.right() - qWidth - 8), statusBand.y, qWidth,
-                                       statusBand.height);
+  const fui::Rect qBox =
+      fui::makeRect(static_cast<int16_t>(statusBand.right() - qWidth - 8), statusBand.y, qWidth, statusBand.height);
   drawTextLine(screen, qBox, qBuf, toybox::kTileFont, toybox::kTileCut, fui::TextAlign::Right);
 
   // Main status text between color chip and Queen counter.
@@ -532,8 +531,7 @@ void buildBoard(toybox::Screen& screen, const BoardModel& model) {
       for (int k = static_cast<int>(st.height) - 1; k >= 0 && pos < static_cast<int>(sizeof(statusMsg)) - 5; --k) {
         const uint8_t pid = st.pieces[k];
         pos += std::snprintf(statusMsg + pos, sizeof(statusMsg) - static_cast<size_t>(pos), " %c%c",
-                             hive::pieceColor(pid) == hive::kWhite ? 'W' : 'B',
-                             hive::bugLetter(hive::pieceBug(pid)));
+                             hive::pieceColor(pid) == hive::kWhite ? 'W' : 'B', hive::bugLetter(hive::pieceBug(pid)));
       }
     } else {
       std::snprintf(statusMsg, sizeof(statusMsg), "EMPTY STACK");
@@ -547,11 +545,9 @@ void buildBoard(toybox::Screen& screen, const BoardModel& model) {
   } else if (model.yourTurn && hive::mustPlaceQueen(model.game, model.game.toMove)) {
     std::snprintf(statusMsg, sizeof(statusMsg), "MUST PLACE QUEEN!");
   } else if (model.sharedDevice) {
-    std::snprintf(statusMsg, sizeof(statusMsg), "%s TO MOVE",
-                  model.game.toMove == hive::kWhite ? "WHITE" : "BLACK");
+    std::snprintf(statusMsg, sizeof(statusMsg), "%s TO MOVE", model.game.toMove == hive::kWhite ? "WHITE" : "BLACK");
   } else if (model.yourTurn) {
-    std::snprintf(statusMsg, sizeof(statusMsg), "YOUR MOVE (%s)",
-                  model.seat == hive::kWhite ? "WHITE" : "BLACK");
+    std::snprintf(statusMsg, sizeof(statusMsg), "YOUR MOVE (%s)", model.seat == hive::kWhite ? "WHITE" : "BLACK");
   } else if (model.shortOpponent != nullptr && model.shortOpponent[0] != '\0') {
     std::snprintf(statusMsg, sizeof(statusMsg), "%s'S MOVE", model.shortOpponent);
   } else {
@@ -591,10 +587,9 @@ void buildBoard(toybox::Screen& screen, const BoardModel& model) {
       int16_t cy = 0;
       hexCentre(layout, sp.q, sp.r, cx, cy);
       if (hexInsideViewport(viewport, cx, cy, layout.a, layout.h)) {
-        const fui::Rect b = fui::makeRect(static_cast<int16_t>(cx - 2 * layout.a - 2),
-                                          static_cast<int16_t>(cy - layout.h - 2),
-                                          static_cast<int16_t>(4 * layout.a + 4),
-                                          static_cast<int16_t>(2 * layout.h + 4));
+        const fui::Rect b =
+            fui::makeRect(static_cast<int16_t>(cx - 2 * layout.a - 2), static_cast<int16_t>(cy - layout.h - 2),
+                          static_cast<int16_t>(4 * layout.a + 4), static_cast<int16_t>(2 * layout.h + 4));
         toybox::bracket(screen, b, 10, 3);
       }
     }
@@ -618,10 +613,9 @@ void buildBoard(toybox::Screen& screen, const BoardModel& model) {
       toybox::ring(screen, cx, cy, 7, 3, fui::Color::Black, fui::Color::White);
     } else if (occupied) {
       // Climbing target (Beetle): corner brackets so the piece below stays visible.
-      const fui::Rect b = fui::makeRect(static_cast<int16_t>(cx - layout.a - 4),
-                                        static_cast<int16_t>(cy - layout.h + 2),
-                                        static_cast<int16_t>(2 * layout.a + 8),
-                                        static_cast<int16_t>(2 * layout.h - 4));
+      const fui::Rect b =
+          fui::makeRect(static_cast<int16_t>(cx - layout.a - 4), static_cast<int16_t>(cy - layout.h + 2),
+                        static_cast<int16_t>(2 * layout.a + 8), static_cast<int16_t>(2 * layout.h - 4));
       toybox::bracket(screen, b, 8, 3);
     } else {
       dashedHex(screen, v, 2);
@@ -690,8 +684,7 @@ void buildBoard(toybox::Screen& screen, const BoardModel& model) {
     const bool allowed = model.yourTurn && !model.thinking && rem > 0 && (!needQueen || bug == hive::Bug::Queen);
     const bool selected = (model.selectedReserveBug == b) && allowed;
 
-    const fui::Rect box =
-        fui::makeRect(static_cast<int16_t>(toybox::kMargin + b * (btnW + gap)), btnY, btnW, btnH);
+    const fui::Rect box = fui::makeRect(static_cast<int16_t>(toybox::kMargin + b * (btnW + gap)), btnY, btnW, btnH);
 
     // Draw background & border.
     if (selected) {
@@ -754,10 +747,9 @@ void buildResult(toybox::Screen& screen, const ResultModel& model) {
       int16_t cy = 0;
       hexCentre(layout, qp.q, qp.r, cx, cy);
       if (hexInsideViewport(viewport, cx, cy, layout.a, layout.h)) {
-        const fui::Rect b = fui::makeRect(static_cast<int16_t>(cx - 2 * layout.a - 3),
-                                          static_cast<int16_t>(cy - layout.h - 3),
-                                          static_cast<int16_t>(4 * layout.a + 6),
-                                          static_cast<int16_t>(2 * layout.h + 6));
+        const fui::Rect b =
+            fui::makeRect(static_cast<int16_t>(cx - 2 * layout.a - 3), static_cast<int16_t>(cy - layout.h - 3),
+                          static_cast<int16_t>(4 * layout.a + 6), static_cast<int16_t>(2 * layout.h + 6));
         toybox::bracket(screen, b, 12, 4);
       }
     }
@@ -797,8 +789,8 @@ void buildHowTo(toybox::Screen& screen, const HowToModel& model) {
       fui::makeRect(content.x, content.y, content.width, static_cast<int16_t>(navY - content.y - 16));
 
   auto heading = [&](const int16_t y, const char* text) {
-    drawTextLine(screen, fui::makeRect(body.x, static_cast<int16_t>(body.y + y), body.width, 32), text,
-                 toybox::kUiFont, toybox::kUiCut, fui::TextAlign::Center);
+    drawTextLine(screen, fui::makeRect(body.x, static_cast<int16_t>(body.y + y), body.width, 32), text, toybox::kUiFont,
+                 toybox::kUiCut, fui::TextAlign::Center);
   };
   auto line = [&](const int16_t y, const char* text) {
     drawTextLine(screen, fui::makeRect(body.x, static_cast<int16_t>(body.y + y), body.width, 22), text,
@@ -817,8 +809,8 @@ void buildHowTo(toybox::Screen& screen, const HowToModel& model) {
       const int16_t cx = static_cast<int16_t>(diag.x + diag.width / 2);
       const int16_t cy = static_cast<int16_t>(diag.y + diag.height / 2);
       drawPieceHex(screen, cx, cy, a, h, hive::kBlack, hive::Bug::Queen, false);
-      const hive::Bug ringBugs[6] = {hive::Bug::Ant, hive::Bug::Beetle, hive::Bug::Grasshopper,
-                                     hive::Bug::Spider, hive::Bug::Ant, hive::Bug::Grasshopper};
+      const hive::Bug ringBugs[6] = {hive::Bug::Ant,    hive::Bug::Beetle, hive::Bug::Grasshopper,
+                                     hive::Bug::Spider, hive::Bug::Ant,    hive::Bug::Grasshopper};
       const uint8_t ringColors[6] = {hive::kWhite, hive::kWhite, hive::kBlack,
                                      hive::kWhite, hive::kBlack, hive::kWhite};
       for (int d = 0; d < 6; ++d) {
@@ -855,8 +847,8 @@ void buildHowTo(toybox::Screen& screen, const HowToModel& model) {
       hexVertices(static_cast<int16_t>(cx - 9 * a / 2), cy, a, h, okV);
       dashedHex(screen, okV, 2);
       toybox::disc(screen, static_cast<int16_t>(cx - 9 * a / 2), cy, 5, fui::Color::Black);
-      drawTextLine(screen, fui::makeRect(static_cast<int16_t>(cx - 9 * a / 2 - 20), static_cast<int16_t>(cy + h + 4),
-                                         40, 18),
+      drawTextLine(screen,
+                   fui::makeRect(static_cast<int16_t>(cx - 9 * a / 2 - 20), static_cast<int16_t>(cy + h + 4), 40, 18),
                    "OK", toybox::kTileFont, toybox::kTileCut, fui::TextAlign::Center);
       // Illegal shared neighbor touching both White and Black.
       fui::Point noV[kVerts];
@@ -941,16 +933,12 @@ void buildHowTo(toybox::Screen& screen, const HowToModel& model) {
         const char* line2;
       };
       const BugGuide guides[5] = {
-          {hive::Bug::Queen, "QUEEN BEE (x1)", "SLIDES 1 SPACE ALONG THE HIVE.",
-           "MUST BE PLACED BY TURN 4."},
+          {hive::Bug::Queen, "QUEEN BEE (x1)", "SLIDES 1 SPACE ALONG THE HIVE.", "MUST BE PLACED BY TURN 4."},
           {hive::Bug::Beetle, "BEETLE (x2)", "MOVES 1 SPACE OR CLIMBS ONTO STACKS.",
            "PINS BUGS BELOW AND SETS STACK COLOR."},
-          {hive::Bug::Grasshopper, "GRASSHOPPER (x3)", "JUMPS STRAIGHT OVER 1+ BUGS",
-           "TO THE VERY FIRST EMPTY SPACE."},
-          {hive::Bug::Spider, "SPIDER (x2)", "SLIDES EXACTLY 3 SPACES ALONG",
-           "THE HIVE EDGE. NO BACKTRACKING."},
-          {hive::Bug::Ant, "SOLDIER ANT (x3)", "SLIDES ANY DISTANCE AROUND THE",
-           "OUTSIDE EDGE OF THE HIVE."},
+          {hive::Bug::Grasshopper, "GRASSHOPPER (x3)", "JUMPS STRAIGHT OVER 1+ BUGS", "TO THE VERY FIRST EMPTY SPACE."},
+          {hive::Bug::Spider, "SPIDER (x2)", "SLIDES EXACTLY 3 SPACES ALONG", "THE HIVE EDGE. NO BACKTRACKING."},
+          {hive::Bug::Ant, "SOLDIER ANT (x3)", "SLIDES ANY DISTANCE AROUND THE", "OUTSIDE EDGE OF THE HIVE."},
       };
 
       int16_t y = static_cast<int16_t>(body.y + 48);
