@@ -464,16 +464,14 @@ void AzulActivity::gameLoop() {
 
   // Side keys page the HOW TO PLAY guide in addition to touch PREV/NEXT.
   if (view == View::HowTo) {
-    if (mappedInput.wasReleased(MappedInputManager::Button::Down) ||
-        mappedInput.wasReleased(MappedInputManager::Button::Right)) {
+    if (mappedInput.wasReleased(MappedInputManager::Button::Down)) {
       if (howToPage + 1 < azului::kHowToPages) {
         howToPage++;
         requestUpdate();
       }
       return;
     }
-    if (mappedInput.wasReleased(MappedInputManager::Button::Up) ||
-        mappedInput.wasReleased(MappedInputManager::Button::Left)) {
+    if (mappedInput.wasReleased(MappedInputManager::Button::Up)) {
       if (howToPage > 0) {
         howToPage--;
         requestUpdate();
